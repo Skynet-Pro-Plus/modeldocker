@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QSizePolicy,
+    QStackedWidget,
     QTextEdit,
     QVBoxLayout,
     QWidget,
@@ -64,7 +65,7 @@ from ui.composer import Composer
 from ui.conversation_view import ConversationView, MessageBubble
 from camera_studio import camera_prompt
 from ui.dialogs import ApiKeyDialog, HistoryDialog, MemoryManagerDialog, RoleManagerDialog
-from ui.dialogs.camera import CameraStudioDialog
+from ui.studio import CameraStudio
 from ui.sidebar import Sidebar
 from ui.theme import Theme, ThemeManager, build_stylesheet
 from ui.title_bar import TitleBar
@@ -378,7 +379,11 @@ class ModelDockerMainWindow(QMainWindow):
         right_layout.addWidget(self.composer, 0)
         body_layout.addWidget(right, 1)
 
-        shell_layout.addWidget(body, 1)
+        self.workspaces = QStackedWidget()
+        self.workspaces.addWidget(body)
+        self.studio = CameraStudio(self, self.theme_manager.palette, self.generated_video_dir)
+        self.workspaces.addWidget(self.studio)
+        shell_layout.addWidget(self.workspaces, 1)
 
         outer_layout.addWidget(self.root_shell)
 
@@ -396,6 +401,10 @@ class ModelDockerMainWindow(QMainWindow):
         self.title_bar.history_requested.connect(self._open_history_dialog)
         self.title_bar.new_session_requested.connect(self._on_new_session)
         self.title_bar.session_selected.connect(self._on_session_selected)
+        self.title_bar.workspace_tabs.currentChanged.connect(self.workspaces.setCurrentIndex)
+        self.studio.video_ready.connect(self._add_camera_video)
+        self.studio.busy_changed.connect(self._studio_busy)
+        self.studio.prompt_ready.connect(self._import_studio_prompt)
 
         # Sidebar
         self.sidebar.connect_clicked.connect(self._prompt_for_api_key)
@@ -438,6 +447,7 @@ class ModelDockerMainWindow(QMainWindow):
         app.setStyleSheet(build_stylesheet(self.theme_manager.theme))
         is_dark = self.theme_manager.theme == Theme.DARK
         self.title_bar.set_theme_glyph(is_dark)
+        self.studio.apply_palette(self.theme_manager.palette)
 
     def _on_theme_toggle(self) -> None:
         new_theme = self.theme_manager.toggle()
@@ -609,6 +619,7 @@ class ModelDockerMainWindow(QMainWindow):
         self._populate_session_dropdown()
 
     def _on_new_session(self) -> None:
+        self.studio.reset_session()
         self.session = self.session_store.create("New Session")
         self.pending_attachments = []
         self._render_session_into_ui()
@@ -623,6 +634,7 @@ class ModelDockerMainWindow(QMainWindow):
         if existing is None:
             return
         self.session = existing
+        self.studio.reset_session()
         self.pending_attachments = []
         self._render_session_into_ui()
         self._sync_composer_model_selection()
@@ -1236,13 +1248,28 @@ class ModelDockerMainWindow(QMainWindow):
 
     def _open_camera_studio(self) -> None:
         image = next((Path(a.path) for a in self.pending_attachments if a.kind == "image"), None)
-        dialog = CameraStudioDialog(
-            self, self.theme_manager.palette, self.generated_video_dir,
-            self.composer.get_input_text(), image,
-        )
-        dialog.video_ready.connect(self._add_camera_video)
-        dialog.exec()
-        dialog.deleteLater()
+        scene = self.composer.get_input_text()
+        if scene or image:
+            self.studio.load_draft(scene, image)
+        self.title_bar.workspace_tabs.setCurrentIndex(1)
+
+    def _studio_busy(self, busy: bool) -> None:
+        # Keep the destination session stable while the user works in either tab.
+        for control in (self.title_bar.new_session_btn, self.title_bar.session_combo,
+                        self.title_bar.history_btn, self.composer.clear_chat_btn,
+                        self.composer.camera_btn):
+            control.setEnabled(not busy)
+
+    def _import_studio_prompt(self, text: str) -> None:
+        previous = self.composer.get_input_text()
+        if previous and previous != text and QMessageBox.question(
+            self, "Use studio prompt", "Replace your current chat draft with the studio prompt?"
+        ) != QMessageBox.Yes:
+            return
+        self.composer.reset_output_toggles()
+        self.composer.input_edit.setPlainText(text)
+        self.title_bar.workspace_tabs.setCurrentIndex(0)
+        self.composer.input_edit.setFocus()
 
     def _add_camera_video(self, path: Path, label: str) -> None:
         message = {
@@ -2004,6 +2031,7 @@ class ModelDockerMainWindow(QMainWindow):
     # ------------------------------------------------------------------
 
     def closeEvent(self, event) -> None:
+        self.studio.stop()
         self._save_timer.stop()
         self._flush_session()
         if self._tts_player.playbackState() == QMediaPlayer.PlayingState:

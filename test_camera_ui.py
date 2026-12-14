@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog
 
 from camera_studio import MOVES, camera_prompt
 from openrouter_client import ModelInfo
-from ui.dialogs.camera import CameraStudioDialog
+from ui.motion_browser import motion_frame
 from ui.main_window import ModelDockerMainWindow
 
 
@@ -37,36 +37,60 @@ class CameraUITests(unittest.TestCase):
         self.composer = self.window.composer
 
     def dialog(self):
-        dialog = CameraStudioDialog(
-            self.window, self.window.theme_manager.palette, self.root,
-            "Scene", self.root / "frame.png",
-        )
-        self.addCleanup(dialog.close)
-        dialog.show()
+        self.window.title_bar.workspace_tabs.setCurrentIndex(1)
+        dialog = self.window.studio
+        dialog.load_draft("Scene", self.root / "frame.png")
         self.app.processEvents()
         return dialog
 
     def test_local_launch_and_button_without_key(self):
-        with patch.object(ModelDockerMainWindow, "_startup_auth_and_load") as auth, \
-                patch.object(ModelDockerMainWindow, "_open_camera_studio") as open_camera:
+        with patch.object(ModelDockerMainWindow, "_startup_auth_and_load") as auth:
             local = ModelDockerMainWindow(camera_start=True)
             self.app.processEvents()
-            open_camera.assert_called_once()
+            self.assertIs(local.workspaces.currentWidget(), local.studio)
             auth.assert_not_called()
             local.close()
         self.assertTrue(self.composer.camera_btn.isVisible())
         self.composer.input_edit.setPlainText("Scene draft")
-        with patch("ui.main_window.CameraStudioDialog") as studio:
-            self.composer.camera_btn.click()
-            studio.return_value.exec.assert_called_once()
-            self.assertEqual(studio.call_args.args[-2:], ("Scene draft", None))
+        self.composer.camera_btn.click()
+        self.assertTrue(self.window.studio.isVisible())
+        self.assertEqual(self.window.studio.scene.toPlainText(), "Scene draft")
         self.assertEqual(self.composer.get_input_text(), "Scene draft")
+
+    def test_gallery_selection_and_tab_state(self):
+        studio = self.dialog()
+        self.assertEqual(set(studio.browser.tiles), set(MOVES))
+        for move in MOVES:
+            self.assertFalse(motion_frame(move, 4).isNull(), move)
+        studio.browser.search.setText("crane")
+        self.assertTrue(studio.browser.tiles["Dolly In"].isHidden())
+        studio.browser.tiles["Crane Up"].click()
+        self.assertEqual(studio.move.currentText(), "Crane Up")
+        self.assertEqual(studio.monitor.stack.currentIndex(), 0)
+        self.window.title_bar.workspace_tabs.setCurrentIndex(0)
+        self.window.title_bar.workspace_tabs.setCurrentIndex(1)
+        self.assertEqual(studio.move.currentText(), "Crane Up")
+        self.assertEqual(studio.scene.toPlainText(), "Scene")
+        self.window._on_new_session()
+        self.assertEqual(studio.scene.toPlainText(), "")
+        self.assertIsNone(studio.image)
+
+    def test_prompt_tool_prepares_text_without_sending(self):
+        studio = self.dialog()
+        studio.tools.setCurrentIndex(3)
+        studio.second.setCurrentText("Crane Up")
+        expected = camera_prompt(camera_prompt("Scene", "Dolly In"), "Crane Up")
+        self.assertEqual(studio.combined.toPlainText(), expected)
+        studio.run_btn.click()
+        self.assertEqual(self.composer.get_input_text(), expected)
+        self.assertEqual(self.window.workspaces.currentIndex(), 0)
+        self.assertFalse(self.window.session.messages)
 
     def test_save_workflow_and_missing_input(self):
         dialog = self.dialog()
-        self.assertFalse(dialog.second.isEnabled())
-        dialog.engine.setCurrentIndex(1)
-        self.assertTrue(dialog.second.isEnabled())
+        self.assertFalse(dialog.second.isVisible())
+        dialog.tools.setCurrentIndex(1)
+        self.assertTrue(dialog.second.isVisible())
         dialog.second.setCurrentText("Crane Up")
         self.assertTrue(dialog.second_strength.isEnabled())
         target = self.root / "demo.json"
@@ -82,11 +106,12 @@ class CameraUITests(unittest.TestCase):
 
     def test_preview_worker_keeps_local_video_out_of_chat_requests(self):
         dialog = self.dialog()
-        dialog.engine.setCurrentIndex(2)
+        dialog.tools.setCurrentIndex(2)
         self.assertFalse(dialog.source.isVisible())
-        dialog.video_ready.connect(self.window._add_camera_video)
-        with patch("ui.dialogs.camera.render_local", return_value=self.root / "preview.mp4") as render:
+        with patch("ui.studio.render_local", return_value=self.root / "preview.mp4") as render, \
+                patch.object(dialog.monitor, "set_result") as display:
             dialog.run_btn.click()
+            self.assertFalse(self.window.title_bar.session_combo.isEnabled())
             deadline = time.monotonic() + 5
             while dialog._job and time.monotonic() < deadline:
                 self.app.processEvents()
@@ -94,7 +119,9 @@ class CameraUITests(unittest.TestCase):
             self.assertIsNone(dialog._job)
             graph, image, output, port, *_ = render.call_args.args
             self.assertIsNone(image)
-            self.assertEqual((output, port), (self.root, 8188))
+            self.assertEqual((output, port), (self.window.generated_video_dir, 8188))
+            display.assert_called_once_with(self.root / "preview.mp4")
+            self.assertTrue(self.window.title_bar.session_combo.isEnabled())
             self.assertNotIn("52", graph)
             self.assertNotIn("Scene", graph["63"]["inputs"]["scene"])
         self.assertTrue(self.window.session.messages[-1]["_local_video"])

@@ -122,6 +122,20 @@ def build_stylesheet(theme: Theme) -> str:
         background: transparent;
     }}
 
+    QTabBar#workspaceTabs::tab {{
+        color: {p.muted};
+        padding: 9px 17px;
+        font-weight: 600;
+        border-bottom: 2px solid transparent;
+    }}
+    QTabBar#workspaceTabs::tab:hover {{
+        color: {p.text_strong};
+    }}
+    QTabBar#workspaceTabs::tab:selected {{
+        color: {p.text_strong};
+        border-bottom: 2px solid {p.accent};
+        background: {p.panel_2};
+    }}
     QFrame#rootShell {{
         background: {p.bg};
         border: 1px solid {p.border};

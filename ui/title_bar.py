@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QStyle,
+    QTabBar,
     QVBoxLayout,
     QWidget,
 )
@@ -78,6 +79,14 @@ class TitleBar(QFrame):
         layout.setSpacing(12)
 
         layout.addLayout(self._build_brand(), 0)
+        self.workspace_tabs = QTabBar()
+        self.workspace_tabs.setObjectName("workspaceTabs")
+        self.workspace_tabs.setDrawBase(False)
+        self.workspace_tabs.setExpanding(False)
+        self.workspace_tabs.addTab("Chat")
+        self.workspace_tabs.addTab("Studio")
+        self.workspace_tabs.setTabToolTip(1, "Video generation, camera movements and prompts")
+        layout.addWidget(self.workspace_tabs)
         layout.addStretch(1)
         layout.addLayout(self._build_session_picker(), 0)
         layout.addStretch(1)

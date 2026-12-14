@@ -73,15 +73,20 @@ python main.py
 
 ## Camera Studio
 
-Click **Camera Studio** below the chat input, or launch with `python main.py --camera-studio` to skip OpenRouter sign-in and saved-key validation. A rebuilt Windows executable accepts the same flag. The studio copies your current draft and first attached image. Editing or running a local shot leaves the original draft and attachments in the composer.
+Open the **Studio** tab next to **Chat**, or launch with `python main.py --camera-studio` to skip OpenRouter sign-in and saved-key validation. A rebuilt Windows executable accepts the same flag. To bring a draft and the first attached image into Studio, click **Use draft in Studio** under the chat input. Switching tabs preserves your shot and your chat draft.
+
+Search the gallery or filter by move type. Hover over a tile for a sample and click it to select the primary move. The center monitor switches between **Motion**, **First frame** and **Result**. Drop a local image on the monitor or use **Browse**. After a local render you can play and scrub the result here or reopen it from the chat.
+
+The offline samples use a 3D lighthouse and show the primary move at its default strength. Ten moves keep a fixed camera. The gallery and **Prompt builder** work without a ComfyUI server. To rebuild the samples after editing trajectories, run `python scripts/build_camera_gallery.py` in an environment with NumPy and Pillow with WebP support.
 
 Select **Save workflow** to export a JSON graph even without a running server. Drag the JSON into ComfyUI and choose the starting image in the Load Image node for Wan. The graph includes the scene and image filename, without the image bytes or its full path.
 
 | Mode | What it does | Requirements |
 | --- | --- | --- |
-| Wan · Built-in nodes | Turn one image into a short clip. Eight directions have direct mappings, 40 combine a related movement with text, and 17 rely on prompting with a fixed camera. | ComfyUI with Wan camera support and the four files below |
-| Wan · Camera mixer | Combine two moves, set their strengths and choose an easing curve. | Same Wan files plus Camera Study nodes |
-| 3D preview · No models | Check movement against a rendered lighthouse at up to 512 pixels on the long edge. Prompt-only effects can appear static. | ComfyUI plus Camera Study nodes, no model weights |
+| Image to video | Turn one image into a short clip. Eight directions have direct mappings, 40 combine a related movement with text, and 17 rely on prompting with a fixed camera. | ComfyUI with Wan camera support and the four files below |
+| Camera mixer | Combine two moves, set their strengths and choose an easing curve. | Same Wan files plus Camera Study nodes |
+| 3D preview | Render both moves against a lighthouse at up to 512 pixels on the long edge. Prompt-only effects can appear static. | ComfyUI plus Camera Study nodes, no model weights |
+| Prompt builder | Combine scene text and up to two camera directions. Copy the prompt or choose **Use in chat** to prepare a draft without sending it. | No server or API key |
 
 These recipes approximate cinematic movements. They do not require a Higgsfield account or access its private models.
 
@@ -89,7 +94,7 @@ These recipes approximate cinematic movements. They do not require a Higgsfield 
 
 1. Choose **Export nodes** and extract the ZIP into `ComfyUI/custom_nodes/`. Check that `ComfyUI/custom_nodes/camera_study/__init__.py` exists. Restart ComfyUI. The nodes use the Python environment supplied with ComfyUI.
 2. In Camera Studio choose **3D preview**, **Dolly In** and **Crane Up**. Leave the port at 8188 unless your local server uses another port.
-3. Click **Run locally**. ModelDocker checks the server and saves the completed MP4 in `%USERPROFILE%\.modeldocker\generated_videos\`. Use **Open video** or reopen it in chat. Local video entries are excluded from subsequent OpenRouter message history.
+3. Click **Render preview**. ModelDocker checks the local server and saves the completed MP4 in `%USERPROFILE%\.modeldocker\generated_videos\`. Use **Open video** or reopen it in chat. Local video entries are excluded from subsequent OpenRouter message history.
 
 Rendering connects only to `127.0.0.1`. A Wan job uploads the chosen first frame to that ComfyUI instance after checking node and model availability. ComfyUI keeps its own input and output files. **Stop waiting** leaves the queued render running in ComfyUI.
 
