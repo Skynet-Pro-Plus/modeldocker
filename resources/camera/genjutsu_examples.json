@@ -1,0 +1,241 @@
+{
+  "gallery": "https://higgsfield.ai/genjutsu",
+  "article": "https://higgsfield.ai/blog/higgsfield-genjutsu",
+  "note": "Modes and poster links come from public examples. Instructions, subject choices and local settings are ModelDocker suggestions. Showcase numbers follow the gallery order. No original prompts, source videos or private graphs are included.",
+  "recipes": [
+    {
+      "id": "case-1",
+      "title": "Music videos",
+      "mode": "object-swap",
+      "published_label": "Object Swap",
+      "subject": "Character",
+      "prompt": "Recast the performer from the supplied portrait. Preserve the performance, mouth movements, beat accents, lighting cues, cut points and camera path. Keep the rest of the frame stable.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-1-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-1-2v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-1-3v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-1-4v-poster.webp"
+      ],
+      "first_label": "Result"
+    },
+    {
+      "id": "case-2",
+      "title": "Change the details",
+      "mode": "motion-transfer",
+      "published_label": "Motion transfer",
+      "subject": "Object",
+      "prompt": "Rebuild the shot using the reference art direction. Track each gesture and camera move at its original moment. Keep those details consistent as perspective changes.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-2-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-2-2v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-2-3v-poster.webp"
+      ],
+      "first_label": "Result"
+    },
+    {
+      "id": "case-3",
+      "title": "One ad, every market",
+      "mode": "object-swap",
+      "published_label": "Object Swap",
+      "subject": "Object",
+      "prompt": "Replace the featured product with the regional packaging in the reference. Preserve hand contact, reflections, readable markings, camera movement and the rhythm of the reveal.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-3-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-3-2v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/usecases/item-3-3v-poster.webp"
+      ],
+      "first_label": "Result"
+    },
+    {
+      "id": "showcase-1",
+      "title": "Showcase 01  ·  Motion Control",
+      "mode": "motion-transfer",
+      "published_label": "Motion Control",
+      "subject": "Character",
+      "prompt": "Transfer the lead performance to the person in the reference. Follow changes in body direction and camera distance. Match the original timing without adding cuts.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-1-2v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-1-3v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-1-4v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-2",
+      "title": "Showcase 02  ·  Object Swap",
+      "mode": "object-swap",
+      "published_label": "Object Swap",
+      "subject": "Object",
+      "prompt": "Substitute the selected item using its reference proportions and materials. Keep the contact points, scale changes and shadows consistent while the camera moves.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-2-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-2-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-3",
+      "title": "Showcase 03  ·  Motion Control",
+      "mode": "motion-transfer",
+      "published_label": "Motion Control",
+      "subject": "Character",
+      "prompt": "Use the reference for the new performer and setting. Follow the original blocking, head turns and pauses, and preserve shot boundaries.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-3-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-3-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-4",
+      "title": "Showcase 04  ·  Object Swap",
+      "mode": "object-swap",
+      "published_label": "Object Swap",
+      "subject": "Clothing",
+      "prompt": "Dress the target in the referenced outfit. Keep the same face and pose. Let the fabric fold naturally at the shoulders, elbows and waist through the action.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-4-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-4-2v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-4-3v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-5",
+      "title": "Showcase 05  ·  Object Swap",
+      "mode": "object-swap",
+      "published_label": "Object Swap",
+      "subject": "Character",
+      "prompt": "Recast only the selected subject from the reference. Preserve the direction of their gaze, the other people and the order of foreground occlusions.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-5-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-5-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-6",
+      "title": "Showcase 06  ·  Motion Control",
+      "mode": "motion-transfer",
+      "published_label": "Motion Control",
+      "subject": "Object",
+      "prompt": "Build a new setting around the motion in the source. Use the reference to determine the set and palette. Preserve framing changes, screen direction and the timing of entrances.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-6-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-6-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-7",
+      "title": "Showcase 07  ·  Object Swap",
+      "mode": "object-swap",
+      "published_label": "Object Swap",
+      "subject": "Object",
+      "prompt": "Replace the selected product with the supplied design. Keep the silhouette stable across angle changes and allow foreground elements to pass in front naturally.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-7-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-7-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-8",
+      "title": "Showcase 08  ·  Motion Control",
+      "mode": "motion-transfer",
+      "published_label": "Motion Control",
+      "subject": "Character",
+      "prompt": "Move the performance into the world shown in the reference. Keep the subject's path through the frame and match the source lens movement, pauses and end pose.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-8-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-8-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "showcase-9",
+      "title": "Showcase 09  ·  Motion Control",
+      "mode": "motion-transfer",
+      "published_label": "Motion Control",
+      "subject": "Character",
+      "prompt": "Rebuild both the lead subject and environment from the reference. Keep the original tempo, framing and camera trajectory throughout the shot.",
+      "posters": [
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-9-1v-poster.webp",
+        "https://static.higgsfield.ai/genjutus-fixes/showcases/v2/item-9-2v-poster.webp"
+      ],
+      "first_label": "Original"
+    },
+    {
+      "id": "new-character",
+      "title": "New character",
+      "mode": "motion-transfer",
+      "published_label": "Comparison",
+      "subject": "Character",
+      "prompt": "Use the new character sheet as the visual anchor. Match the original steps, gestures, eye line and camera movement. Keep the layout of the scene recognizable.",
+      "posters": []
+    },
+    {
+      "id": "new-world",
+      "title": "New world",
+      "mode": "motion-transfer",
+      "published_label": "Comparison",
+      "subject": "Character",
+      "prompt": "Rebuild the environment to match the new location reference while following the original performance. Preserve the camera path, horizon and cut timing.",
+      "posters": []
+    },
+    {
+      "id": "rooftop",
+      "title": "Rooftop",
+      "mode": "motion-transfer",
+      "published_label": "Comparison",
+      "subject": "Character",
+      "prompt": "Move the same performance to a rooftop at golden hour. Preserve the actor's appearance, body mechanics and timing. Keep the skyline perspective consistent as the camera travels.",
+      "posters": []
+    },
+    {
+      "id": "dreamland",
+      "title": "Dreamland",
+      "mode": "motion-transfer",
+      "published_label": "Comparison",
+      "subject": "Character",
+      "prompt": "Move the performance into a softly lit fantasy landscape with drifting mist and distant floating gardens. Preserve the character design, timing and original framing.",
+      "posters": []
+    },
+    {
+      "id": "park",
+      "title": "Park",
+      "mode": "motion-transfer",
+      "published_label": "Comparison",
+      "subject": "Character",
+      "prompt": "Recreate the performance on a tree-lined park path in morning light. Preserve the lead character, movement and camera travel. Anchor footsteps to the ground.",
+      "posters": []
+    },
+    {
+      "id": "painted-cels",
+      "title": "Painted cels",
+      "mode": "restyle",
+      "published_label": "Published style example",
+      "subject": "Character",
+      "prompt": "Restyle each frame as hand-painted animation with clean ink contours, cel shadows and painted backgrounds. Preserve composition, action, timing and subject continuity.",
+      "posters": []
+    },
+    {
+      "id": "felt",
+      "title": "Felt stop motion",
+      "mode": "restyle",
+      "published_label": "Published style example",
+      "subject": "Character",
+      "prompt": "Redraw the action as stop-motion puppetry. Use needle-felted fibers, stitched seams, miniature props and soft studio light. Preserve the original performance beats.",
+      "posters": []
+    },
+    {
+      "id": "retro-3d",
+      "title": "Retro 3D",
+      "mode": "restyle",
+      "published_label": "Published style example",
+      "subject": "Character",
+      "prompt": "Redraw the clip with low-poly forms, hand-painted low-resolution textures and simple vertex lighting. Maintain the camera path, shot composition and original action.",
+      "posters": []
+    }
+  ]
+}

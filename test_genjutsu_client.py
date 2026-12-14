@@ -79,6 +79,43 @@ class SwapTests(unittest.TestCase):
         self.assertEqual(str(download.url), self.url)
         self.assertNotIn("private", str(self.progress.call_args_list))
 
+    def test_motion_transfer_has_its_own_route(self):
+        self.run_swap(mode="motion-transfer")
+        post = self.requests[0]
+        self.assertTrue(str(post.url).endswith("/genjutsu/motion-transfer/v1.0"))
+        self.assertNotIn("preset_id", json.loads(post.content))
+
+    def test_live_style_validation_before_upload(self):
+        style_id = "14121314-5454-4242-8989-123456789101"
+        with patch.object(swap, "list_restyle_presets", return_value=[]):
+            with self.assertRaises(swap.SwapError):
+                self.run_swap(mode="restyle", preset_id=style_id, references=[])
+        self.sdk.upload_file.assert_not_called()
+        with patch.object(swap, "list_restyle_presets", return_value=[{"id": style_id}]):
+            self.run_swap(mode="restyle", preset_id=style_id, references=[])
+        self.assertEqual(self.sdk.upload_file.call_count, 1)
+        post = self.requests[0]
+        self.assertTrue(str(post.url).endswith("/genjutsu/restyle/v1.0"))
+        self.assertEqual(json.loads(post.content)["preset_id"], style_id)
+        self.assertEqual(json.loads(post.content)["image_urls"], [])
+
+    def test_catalog_request_has_no_media(self):
+        style = {"id": "14121314-5454-4242-8989-123456789101", "name": "Test"}
+        with patch.object(self, "handle", return_value=httpx.Response(200, json={"items": [style]})) as send:
+            self.assertEqual(swap.list_restyle_presets(), [style])
+        request = send.call_args.args[0]
+        self.assertEqual(request.method, "GET")
+        self.assertEqual(str(request.url), swap.STYLES)
+        self.assertFalse(request.content)
+        self.sdk.upload_file.assert_not_called()
+
+    def test_invalid_mode_and_wrong_preset_usage(self):
+        for kwargs in ({"mode": "unknown"}, {"mode": "restyle"}, {"mode": "motion-transfer", "preset_id": "bad"},
+                       {"mode": "restyle", "preset_id": "bad", "references": [self.image] * 6}):
+            with self.assertRaises(swap.SwapError):
+                self.run_swap(**kwargs)
+        self.sdk.upload_file.assert_not_called()
+
     def test_validation_before_any_upload(self):
         for kwargs in ({"references": []}, {"references": [self.image] * 9},
                        {"resolution": "4k"}, {"prompt": "a" * 10001},

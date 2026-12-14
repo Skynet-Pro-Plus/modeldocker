@@ -1,0 +1,270 @@
+{
+  "3": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "54",
+        0
+      ],
+      "seed": 72831,
+      "steps": 20,
+      "cfg": 6,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1,
+      "positive": [
+        "56",
+        0
+      ],
+      "negative": [
+        "56",
+        1
+      ],
+      "latent_image": [
+        "56",
+        2
+      ]
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "38",
+        0
+      ],
+      "text": "Move the performance into the world shown in the reference. Keep the subject's path through the frame and match the source lens movement, pauses and end pose."
+    }
+  },
+  "7": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "38",
+        0
+      ],
+      "text": "flicker, identity drift, duplicated subjects, ghosting, deformed features, unnatural movement, mismatched shadows, visible seams, watermarks"
+    }
+  },
+  "8": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "57",
+        0
+      ],
+      "vae": [
+        "39",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "Video Slice",
+    "inputs": {
+      "video": [
+        "50",
+        0
+      ],
+      "start_time": 0,
+      "duration": 3.0625,
+      "strict_duration": false
+    }
+  },
+  "11": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "10",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ],
+      "batch_index": 0,
+      "length": 49
+    }
+  },
+  "13": {
+    "class_type": "ResizeAndPadImage",
+    "inputs": {
+      "image": [
+        "12",
+        0
+      ],
+      "target_width": 512,
+      "target_height": 288,
+      "padding_color": "black",
+      "interpolation": "bilinear"
+    }
+  },
+  "14": {
+    "class_type": "ResizeAndPadImage",
+    "inputs": {
+      "image": [
+        "51",
+        0
+      ],
+      "target_width": 512,
+      "target_height": 288,
+      "padding_color": "white",
+      "interpolation": "bilinear"
+    }
+  },
+  "37": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "wan2.1_vace_1.3B_fp16.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "38": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    }
+  },
+  "39": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    }
+  },
+  "40": {
+    "class_type": "Canny",
+    "inputs": {
+      "image": [
+        "13",
+        0
+      ],
+      "low_threshold": 0.3,
+      "high_threshold": 0.65
+    }
+  },
+  "41": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "13",
+        0
+      ]
+    }
+  },
+  "42": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "8",
+        0
+      ],
+      "batch_index": 0,
+      "length": [
+        "41",
+        2
+      ]
+    }
+  },
+  "50": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "source.mp4"
+    }
+  },
+  "51": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference.png"
+    }
+  },
+  "54": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "model": [
+        "37",
+        0
+      ],
+      "shift": 5
+    }
+  },
+  "56": {
+    "class_type": "WanVaceToVideo",
+    "inputs": {
+      "positive": [
+        "6",
+        0
+      ],
+      "negative": [
+        "7",
+        0
+      ],
+      "vae": [
+        "39",
+        0
+      ],
+      "width": 512,
+      "height": 288,
+      "length": 49,
+      "batch_size": 1,
+      "strength": 1,
+      "control_video": [
+        "40",
+        0
+      ],
+      "reference_image": [
+        "14",
+        0
+      ]
+    }
+  },
+  "57": {
+    "class_type": "TrimVideoLatent",
+    "inputs": {
+      "samples": [
+        "3",
+        0
+      ],
+      "trim_amount": [
+        "56",
+        3
+      ]
+    }
+  },
+  "58": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "42",
+        0
+      ],
+      "audio": [
+        "11",
+        1
+      ],
+      "fps": [
+        "11",
+        2
+      ],
+      "bit_depth": 8
+    }
+  },
+  "59": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "58",
+        0
+      ],
+      "filename_prefix": "video/ModelDocker/motion-transfer",
+      "format": "auto",
+      "codec": "auto"
+    }
+  }
+}

@@ -108,7 +108,7 @@ class CameraStudio(QWidget):
         self.tools.setObjectName("studioTools")
         self.tools.setDrawBase(False)
         self.tools.setExpanding(False)
-        for title in ("Image to video", "Camera mixer", "3D preview", "Prompt builder", "Subject swap"):
+        for title in ("Image to video", "Camera mixer", "3D preview", "Prompt builder", "Video edits"):
             self.tools.addTab(title)
         header.addWidget(self.tools)
         header.addStretch()

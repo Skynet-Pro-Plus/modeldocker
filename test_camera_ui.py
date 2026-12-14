@@ -139,6 +139,29 @@ class CameraUITests(unittest.TestCase):
         self.assertFalse(panel.refs)
         self.assertFalse(panel.cloud)
 
+    def test_example_picker_routes_modes_without_uploads(self):
+        studio = self.window.studio
+        self.window.title_bar.workspace_tabs.setCurrentIndex(1)
+        studio.tools.setCurrentIndex(4)
+        panel = studio.swap
+        with patch("ui.swap_panel.render_swap") as cloud, patch("ui.swap_panel.render_local") as local:
+            for i in range(1, panel.examples.count()):
+                panel.examples.setCurrentIndex(i)
+                item = panel.examples.currentData()
+                panel.apply_example.click()
+                self.assertEqual(panel.mode, item["mode"])
+                self.assertEqual(panel.prompt.toPlainText(), item["prompt"])
+                self.assertEqual(panel.mask_bar.isVisible(), panel.masked)
+                panel._example_links()
+                self.assertGreaterEqual(len(panel.menu.actions()), 2)
+            self.assertEqual(panel.mode, "restyle")
+            panel.backend.setCurrentIndex(1)
+            self.assertTrue(panel.style.isVisible())
+            self.assertFalse(panel.mask_bar.isVisible())
+            self.assertFalse(panel.preview.isVisible())
+            cloud.assert_not_called()
+            local.assert_not_called()
+
     def test_paid_swap_requires_explicit_confirmation(self):
         panel = self.window.studio.swap
         panel.backend.setCurrentIndex(1)

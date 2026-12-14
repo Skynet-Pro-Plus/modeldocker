@@ -1,4 +1,4 @@
-"""Local masked replacement and opt-in Higgsfield Genjutsu Object Swap."""
+"""Reference-guided video editing with opt-in cloud processing."""
 from __future__ import annotations
 
 import json
@@ -7,18 +7,21 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, QSize, Signal, Slot
-from PySide6.QtGui import QIcon, QImageReader, QPixmap
+from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, QSize, Signal, Slot, QUrl
+from PySide6.QtGui import QDesktopServices, QIcon, QImageReader, QPixmap
 from PySide6.QtWidgets import (
     QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget,
-    QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QListWidgetItem, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from comfy_client import render_local
-from genjutsu_client import render_swap
+from genjutsu_client import MODES, list_restyle_presets, render_swap
 from swap_workflow import swap_graph
 from ui.swap_view import SwapView
 
+_EXAMPLES = Path(__file__).resolve().parents[1] / "resources" / "camera" / "genjutsu_examples.json"
+_CATALOG = json.loads(_EXAMPLES.read_text(encoding="utf-8"))
+_MODE_TITLES = ("Object Swap", "Motion Transfer", "Restyle")
 _VIDEO = "Videos (*.mp4 *.mov)"
 _IMAGES = "Reference images (*.png *.jpg *.jpeg *.webp)"
 _KINDS = ("Character", "Object", "Clothing")
@@ -99,6 +102,25 @@ class SwapPanel(QWidget):
         top.addWidget(self.meta)
         top.addWidget(_button("Choose video", self.browse_video))
         main.addLayout(top)
+        examples = QHBoxLayout()
+        self.examples = QComboBox()
+        self.examples.addItem("Choose a Genjutsu example")
+        for item in _CATALOG["recipes"]:
+            self.examples.addItem(item["title"], item)
+        self.examples.setToolTip("Public examples with original ModelDocker instructions")
+        self.examples.setMinimumContentsLength(12)
+        self.examples.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        examples.addWidget(self.examples, 1)
+        self.links = QPushButton("View example")
+        self.menu = QMenu(self.links)
+        self.menu.aboutToShow.connect(self._example_links)
+        self.links.setMenu(self.menu)
+        examples.addWidget(self.links)
+        self.apply_example = _button("Apply setup", self._apply_example)
+        self.apply_example.setEnabled(False)
+        self.examples.currentIndexChanged.connect(lambda index: self.apply_example.setEnabled(index > 0))
+        examples.addWidget(self.apply_example)
+        main.addLayout(examples)
         self.viewer = SwapView()
         self.viewer.video_requested.connect(self.browse_video)
         self.viewer.metadata_changed.connect(self._metadata)
@@ -112,7 +134,7 @@ class SwapPanel(QWidget):
         masks.addWidget(_button("Load mask", self._pick_mask))
         masks.addWidget(_button("Clear", self._clear_mask))
         main.addWidget(self.mask_bar)
-        main.addWidget(_label("Replacement instructions", "cardTitle"))
+        main.addWidget(_label("Editing instructions", "cardTitle"))
         self.prompt = QPlainTextEdit()
         self.prompt.setMinimumHeight(60)
         self.prompt.setMaximumHeight(90)
@@ -134,10 +156,21 @@ class SwapPanel(QWidget):
         settings = QVBoxLayout(content)
         settings.setContentsMargins(10, 6, 10, 4)
         settings.setSpacing(9)
-        settings.addWidget(_label("Replace a subject", "sectionTitle"))
+        settings.addWidget(_label("Video workflow", "sectionTitle"))
         self.backend = QComboBox()
-        self.backend.addItems(["Local  ·  Wan VACE", "Cloud  ·  Genjutsu Object Swap"])
+        self.backend.addItems(["Local  ·  Wan VACE", "Cloud  ·  Genjutsu"])
         settings.addWidget(self.backend)
+        self.operation = QComboBox()
+        self.operation.addItems(_MODE_TITLES)
+        settings.addWidget(self.operation)
+        self.style = QComboBox()
+        self.style.setMinimumContentsLength(14)
+        self.style.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.style.addItem("Select a current style", "")
+        self.refresh_styles = _button("Load styles from Higgsfield", self._load_styles)
+        settings.addWidget(self.style)
+        settings.addWidget(self.refresh_styles)
+        self._catalog_task = None
         self.kind = QComboBox()
         self.kind.addItems(_KINDS)
         settings.addWidget(self.kind)
@@ -193,6 +226,7 @@ class SwapPanel(QWidget):
         bottom.addWidget(self.submit)
         layout.addLayout(bottom)
         self.kind.currentIndexChanged.connect(self._set_instruction)
+        self.operation.currentIndexChanged.connect(self._operation_changed)
         self.backend.currentIndexChanged.connect(self._backend)
         self._set_instruction()
         self._backend()
@@ -202,24 +236,121 @@ class SwapPanel(QWidget):
         return self.backend.currentIndex() == 1
 
     @property
+    def mode(self):
+        return MODES[self.operation.currentIndex()]
+
+    @property
+    def masked(self):
+        return self.mode == "object-swap"
+
+    @property
     def detect(self):
-        return not self.cloud and self.selection.currentIndex() == 1
+        return self.masked and not self.cloud and self.selection.currentIndex() == 1
+
+    @property
+    def max_refs(self):
+        return (5 if self.mode == "restyle" else 8) if self.cloud else 1
+
+    def _example_links(self):
+        self.menu.clear()
+        item = self.examples.currentData()
+
+        def add_link(title, url):
+            action = self.menu.addAction(title)
+            action.triggered.connect(lambda _checked=False: QDesktopServices.openUrl(QUrl(url)))
+
+        add_link("Open Genjutsu gallery", _CATALOG["gallery"])
+        if not item:
+            return
+        if not item["posters"]:
+            add_link("Open workflow guide", _CATALOG["article"])
+            return
+        for i, url in enumerate(item["posters"]):
+            first = item["first_label"]
+            other = "Variant" if first == "Result" else "Output"
+            name = first if not i else f"{other} {i}"
+            add_link(f"{name}  ·  poster", url)
+
+    def _apply_example(self):
+        item = self.examples.currentData()
+        if not item:
+            return
+        previous = self.prompt.toPlainText().strip()
+        known = set(_SUGGESTIONS) | {row["prompt"] for row in _CATALOG["recipes"]}
+        if previous and previous not in known and QMessageBox.question(
+                self, "Apply example", "Replace the current editing instructions?",
+                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+            return
+        self.operation.setCurrentIndex(MODES.index(item["mode"]))
+        self.kind.setCurrentText(item["subject"])
+        self.prompt.setPlainText(item["prompt"])
+        self.style.setCurrentIndex(0)
+        self.viewer.set_result(None)
+        self._backend()
+        self.status.setText("Applied an editable reconstruction. Choose your own source and check the settings.")
+
+    def _operation_changed(self):
+        if self.prompt.toPlainText() in _SUGGESTIONS:
+            self.prompt.clear()
+        if self.masked:
+            self._set_instruction()
+        self._backend()
+
+    def _load_styles(self):
+        if self._catalog_task or self._job or not self.cloud or self.mode != "restyle":
+            return
+        self.status.setText("Reading current style names from Higgsfield. No media is sent.")
+        self.refresh_styles.setEnabled(False)
+        self._catalog_task = _SwapJob(lambda progress, cancelled: list_restyle_presets(), "", None)
+        self._catalog_task.signals.finished.connect(self._styles_loaded)
+        QThreadPool.globalInstance().start(self._catalog_task)
+
+    @Slot(object, str)
+    def _styles_loaded(self, items, error):
+        self._catalog_task = None
+        self.refresh_styles.setEnabled(True)
+        if not self.cloud or self.mode != "restyle" or self._job:
+            return
+        self.style.clear()
+        self.style.addItem("Select a current style", "")
+        for item in items or []:
+            self.style.addItem(item["name"], item["id"])
+        self.status.setText(error or f"Loaded {len(items or [])} styles. Select one before rendering.")
 
     def _set_instruction(self):
         if self.prompt.toPlainText() in ("", *_SUGGESTIONS):
             self.prompt.setPlainText(_SUGGESTIONS[self.kind.currentIndex()])
 
     def _backend(self):
-        self.mask_bar.setVisible(not self.cloud and not self.detect)
-        self.selection.setVisible(not self.cloud)
+        local_mask = self.masked and not self.cloud
+        self.mask_bar.setVisible(local_mask and not self.detect)
+        self.selection.setVisible(local_mask)
+        self.kind.setVisible(self.masked)
+        self.style.setVisible(self.cloud and self.mode == "restyle")
+        self.refresh_styles.setVisible(self.cloud and self.mode == "restyle")
+        self.preview.setText("Check mask" if self.masked else "Preview edges")
+        self.prompt.setPlaceholderText("Describe the target and replacement." if self.masked else
+                                       "Describe the new scene, character or visual style.")
         self.target.setVisible(self.detect)
         self.frames.setVisible(not self.cloud)
         self.resolution.setVisible(self.cloud)
         self.export.setVisible(not self.cloud)
         self.preview.setVisible(not self.cloud)
-        self.viewer.set_mask_enabled(not self.cloud and not self.detect and self.mask is None)
-        self.submit.setText("Review paid request" if self.cloud else "Replace locally")
-        if self.cloud:
+        self.viewer.set_mask_enabled(local_mask and not self.detect and self.mask is None)
+        self.submit.setText("Review paid request" if self.cloud else "Render locally")
+        if self.cloud and self.mode == "restyle":
+            self.hint.setText("Load a current style with HF_KEY. Character images are optional. "
+                              "Choose a 4–30 second clip. Paid API credits apply.")
+            self.status.setText("A recipe suggests a look. Select a live provider style separately.")
+        elif self.cloud and not self.masked:
+            self.hint.setText("Rebuild the scene from 1–8 references and a 4–30 second source. "
+                              "The source guides timing and movement. Paid API credits apply.")
+            self.status.setText("The cloud workflow requires the Higgsfield SDK and HF_KEY.")
+        elif not self.masked:
+            self.hint.setText("Local VACE follows the moving edges in the video. It can change the entire "
+                              "frame. Fine contours guide restyling and coarser ones guide recasting.")
+            self.status.setText("Check the edge preview without weights. A full render requires Wan VACE.")
+        elif self.cloud:
             self.hint.setText(
                 "Uses Higgsfield credits. Supply a 4–30 second clip with at least 409,600 pixels per frame. "
                 "Identify the target in the instructions. Local masks stay on this computer."
@@ -275,7 +406,7 @@ class SwapPanel(QWidget):
     def _clear_mask(self):
         self.mask = None
         self.viewer.clear_mask()
-        self.viewer.set_mask_enabled(not self.cloud and not self.detect)
+        self.viewer.set_mask_enabled(self.masked and not self.cloud and not self.detect)
         self._mask_changed()
 
     def _mask_changed(self):
@@ -299,9 +430,8 @@ class SwapPanel(QWidget):
         if not paths:
             return
         new = list(dict.fromkeys([*self.refs, *(Path(p) for p in paths)]))
-        if len(new) > (8 if self.cloud else 1):
-            self.status.setText("Choose up to eight references." if self.cloud else
-                                "Remove the previous image and choose one local reference.")
+        if len(new) > self.max_refs:
+            self.status.setText(f"Choose at most {self.max_refs} reference image(s) for this workflow.")
             return
         self.refs = new
         self._show_refs()
@@ -317,8 +447,8 @@ class SwapPanel(QWidget):
             item = QListWidgetItem(QIcon(QPixmap.fromImage(reader.read())), str(i + 1))
             item.setToolTip(path.name)
             self.thumbs.addItem(item)
-        self.ref_label.setText(f"Reference images  ·  {len(self.refs)} / 8" if self.cloud
-                               else "Reference image  ·  First image only")
+        caption = "Optional characters" if self.mode == "restyle" else "Reference images"
+        self.ref_label.setText(f"{caption}  ·  {len(self.refs)} / {self.max_refs}")
 
     def _remove_ref(self):
         if self.refs:
@@ -329,13 +459,23 @@ class SwapPanel(QWidget):
         if (not self.video or not self.video.is_file() or self.viewer.duration_ms <= 0
                 or self.viewer.frame_size.isEmpty()):
             return "Choose a readable source clip and wait for it to load."
-        if not preview and (not self.refs or any(not p.is_file() for p in self.refs)):
-            return "Add a replacement image."
+        if not preview:
+            if len(self.refs) > self.max_refs:
+                return f"Remove extra images. This workflow supports {self.max_refs} reference image(s)."
+            if (not self.refs and self.mode != "restyle") or any(not p.is_file() for p in self.refs):
+                return "Add a reference image."
+            if self.mode == "restyle":
+                if self.cloud and not self.style.currentData():
+                    return "Load and select a current Higgsfield style first."
+                if not self.cloud and not self.prompt.toPlainText().strip():
+                    return "Describe a visual style for the local render."
         size = self.viewer.frame_size
         width, height, length, fps = self._dimensions()
         if self.cloud:
-            if self.viewer.duration_ms < 4000 or size.width() * size.height() < 409600:
-                return "Genjutsu requires at least 4 seconds and 409,600 pixels per frame."
+            if self.viewer.duration_ms < 4000:
+                return "Genjutsu requires at least four seconds of video."
+            if self.masked and size.width() * size.height() < 409600:
+                return "Object Swap requires at least 409,600 pixels per frame."
             if len(self.prompt.toPlainText()) > 10000:
                 return "Shorten the replacement instructions to 10,000 characters."
             if not os.getenv("HF_KEY"):
@@ -345,7 +485,7 @@ class SwapPanel(QWidget):
                 return "Choose a source video at 120 fps or below."
             if self.detect and not self.target.text().strip():
                 return "Name the target to detect in the original video."
-            if not self.detect and not self.mask and not self.viewer.has_mask():
+            if self.masked and not self.detect and not self.mask and not self.viewer.has_mask():
                 return "Draw a target box or load a black and white mask first."
             if (self.viewer.duration_ms / 1000 * fps) + 0.5 < length:
                 return "Select fewer frames or use a longer source clip."
@@ -356,13 +496,13 @@ class SwapPanel(QWidget):
         video = "source" + self.video.suffix.lower()
         ref = ""
         files = {video: self.video}
-        if not preview:
+        if not preview and self.refs:
             ref = "reference" + self.refs[0].suffix.lower()
             files[ref] = self.refs[0]
         mask_name = target = ""
         if self.detect:
             target = self.target.text().strip()
-        else:
+        elif self.masked:
             mask = self.mask or directory / "target.png"
             if not self.mask:
                 self.viewer.save_mask(mask)
@@ -370,7 +510,7 @@ class SwapPanel(QWidget):
             files[mask_name] = mask
         graph = swap_graph(video, ref, mask_name, self.prompt.toPlainText().strip(),
                            width=width, height=height, length=length, fps=fps,
-                           target=target, preview=preview)
+                           target=target, preview=preview, mode=self.mode)
         return graph, files
 
     def _export(self):
@@ -385,7 +525,7 @@ class SwapPanel(QWidget):
             target = Path(path)
             with TemporaryDirectory() as folder:
                 graph, files = self._local_inputs(Path(folder))
-                if not self.mask and not self.detect:
+                if self.masked and not self.mask and not self.detect:
                     mask = target.with_name(target.stem + "-mask.png")
                     if mask.exists():
                         self.status.setText("A mask with that name exists. Choose a different graph filename.")
@@ -410,12 +550,15 @@ class SwapPanel(QWidget):
             self.status.setText(error)
             return
         temp = None
+        mode, operation = self.mode, self.operation.currentText()
         if self.cloud:
             video, refs = self.video, self.refs.copy()
             prompt, resolution = self.prompt.toPlainText().strip(), self.resolution.currentText()
+            preset_id = self.style.currentData() if mode == "restyle" else ""
+            style_name = f" ({self.style.currentText()})" if preset_id else ""
             note = (
                 f"Send {video.name}, {len(refs)} reference image(s) and your instructions to "
-                f"Higgsfield Genjutsu at {resolution}? This uses paid API credits. "
+                f"Higgsfield Genjutsu {operation}{style_name} at {resolution}? This uses paid API credits. "
                 "Clips longer than 30 seconds are trimmed. Stopping the wait does not cancel the charge."
             )
             if QMessageBox.question(self, "Confirm paid upload", note,
@@ -423,7 +566,8 @@ class SwapPanel(QWidget):
                 return
 
             def render(progress, cancelled):
-                return render_swap(video, refs, prompt, resolution, self.output, progress, cancelled)
+                return render_swap(video, refs, prompt, resolution, self.output, progress, cancelled,
+                                   mode=mode, preset_id=preset_id)
         else:
             temp = TemporaryDirectory()
             try:
@@ -437,9 +581,9 @@ class SwapPanel(QWidget):
             def render(progress, cancelled):
                 return render_local(graph, None, self.output, port, progress, cancelled, media=files)
 
-        title = ("Genjutsu" if self.cloud else "Wan VACE") + "  ·  " + self.kind.currentText()
+        title = ("Genjutsu" if self.cloud else "Wan VACE") + "  ·  " + operation
         if preview:
-            title = "Mask preview"
+            title = "Mask preview" if self.masked else "Edge preview"
         self._job = _SwapJob(render, title, temp)
         self._job.signals.progress.connect(self.status.setText)
         self._job.signals.finished.connect(self._finished)
@@ -477,6 +621,9 @@ class SwapPanel(QWidget):
     def reset_session(self):
         self.set_source(None)
         self.refs = []
+        self.examples.setCurrentIndex(0)
+        self.style.setCurrentIndex(0)
+        self.operation.setCurrentIndex(0)
         self.target.clear()
         self.selection.setCurrentIndex(0)
         self.kind.setCurrentIndex(0)

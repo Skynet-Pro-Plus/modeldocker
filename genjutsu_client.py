@@ -1,4 +1,4 @@
-"""Optional paid Genjutsu Object Swap backend. Invoke only after user confirmation.
+"""Optional Genjutsu service. Upload and render only after confirmation.
 
 https://open.higgsfield.ai/models/higgsfield/genjutsu/object-swap/v1.0/api-reference
 """
@@ -15,7 +15,10 @@ from uuid import uuid4
 import httpx
 
 
-ENDPOINT = "https://api.higgsfield.ai/higgsfield/genjutsu/object-swap/v1.0"
+MODES = ("object-swap", "motion-transfer", "restyle")
+ENDPOINTS = {mode: f"https://api.higgsfield.ai/higgsfield/genjutsu/{mode}/v1.0" for mode in MODES}
+ENDPOINT = ENDPOINTS["object-swap"]
+STYLES = "https://api.higgsfield.ai/models/higgsfield/genjutsu/restyle/v1.0/presets"
 RESOLUTIONS = ("480p", "720p", "1080p")
 _MIB = 1024 * 1024
 _MAX_OUTPUT = 512 * _MIB
@@ -83,6 +86,30 @@ def _download(url: str, folder: Path, check: Callable[[], None]) -> Path:
         temp.unlink(missing_ok=True)
 
 
+def list_restyle_presets() -> list[dict]:
+    """Only a catalog GET, with no uploads, redirects, paid submissions or disk cache."""
+    key = os.getenv("HF_KEY", "").strip()
+    if not key:
+        raise SwapError("Set HF_KEY and restart ModelDocker to load available styles.")
+    try:
+        with httpx.Client(timeout=20, follow_redirects=False, trust_env=False) as client:
+            response = client.get(STYLES, headers={"Authorization": f"Key {key}"})
+            response.raise_for_status()
+            items = response.json()["items"]
+            if not isinstance(items, list):
+                raise ValueError
+            result = []
+            for item in items:
+                identifier, name = item["id"], item["name"]
+                if (not isinstance(name, str) or not name.strip() or not isinstance(identifier, str)
+                        or not re.fullmatch(r"[\da-fA-F]{8}(?:-[\da-fA-F]{4}){3}-[\da-fA-F]{12}", identifier)):
+                    raise ValueError
+                result.append({"id": identifier, "name": name.strip()})
+            return result
+    except Exception:
+        raise SwapError("Could not load available styles. Check your Higgsfield credentials and Restyle access.") from None
+
+
 def render_swap(
     video: Path,
     references: list[Path],
@@ -91,6 +118,9 @@ def render_swap(
     output_dir: Path,
     progress: Callable[[str], None],
     cancelled: Callable[[], bool],
+    *,
+    mode: str = "object-swap",
+    preset_id: str = "",
 ) -> Path:
     """Upload selected media, submit one paid job and download its result.
 
@@ -107,8 +137,13 @@ def render_swap(
             raise SwapError("Timed out. Check Higgsfield request history before retrying.")
 
     check()
-    if resolution not in RESOLUTIONS or not 1 <= len(references) <= 8 or len(prompt) > 10000:
-        raise SwapError("Choose 1–8 reference images, 480p/720p/1080p and up to 10,000 prompt characters.")
+    if mode not in ENDPOINTS or resolution not in RESOLUTIONS or len(prompt) > 10000:
+        raise SwapError("Check the Genjutsu mode, resolution and prompt length.")
+    if mode == "restyle":
+        if len(references) > 5 or not preset_id:
+            raise SwapError("Select a current style and up to five character references.")
+    elif not 1 <= len(references) <= 8 or preset_id:
+        raise SwapError("Choose one to eight reference images without a style ID.")
     key = os.getenv("HF_KEY", "").strip()
     if not key:
         raise SwapError("Set HF_KEY in the app environment using your Higgsfield API credentials.")
@@ -122,6 +157,11 @@ def render_swap(
         _validate_file(video, True)
         for image in references:
             _validate_file(image, False)
+        if mode == "restyle":
+            check()
+            progress("Verifying style availability.")
+            if preset_id not in {style["id"] for style in list_restyle_presets()}:
+                raise SwapError("This style is no longer available. Reload the list and select another.")
         output_dir.mkdir(parents=True, exist_ok=True)
         phase = "uploading media"
         urls = []
@@ -130,6 +170,8 @@ def render_swap(
             progress(f"Uploading to Higgsfield · file {index} of {1 + len(references)}")
             urls.append(_media_url(sdk.upload_file(path)))
         payload = dict(video_url=urls[0], image_urls=urls[1:], prompt=prompt, resolution=resolution)
+        if mode == "restyle":
+            payload["preset_id"] = preset_id
 
         # The SDK retries some failed HTTP statuses even on paid POSTs.
         # Issue the generation POST exactly once and let the SDK poll by ID.
@@ -137,7 +179,7 @@ def render_swap(
         phase = "submitting the job"
         progress("Submitting to Higgsfield.")
         with httpx.Client(timeout=90, follow_redirects=False, trust_env=False) as client:
-            response = client.post(ENDPOINT, headers={"Authorization": f"Key {key}"}, json=payload)
+            response = client.post(ENDPOINTS[mode], headers={"Authorization": f"Key {key}"}, json=payload)
             if response.status_code in (401, 403):
                 raise SwapError("Higgsfield rejected the API credentials or model access.")
             if response.status_code == 402:

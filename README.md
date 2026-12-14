@@ -87,7 +87,7 @@ Select **Save workflow** to export a JSON graph even without a running server. D
 | Camera mixer | Combine two moves, set their strengths and choose an easing curve. | Same Wan files plus Camera Study nodes |
 | 3D preview | Render both moves against a lighthouse at up to 512 pixels on the long edge. Prompt-only effects can appear static. | ComfyUI plus Camera Study nodes, no model weights |
 | Prompt builder | Combine scene text and up to two camera directions. Copy the prompt or choose **Use in chat** to prepare a draft without sending it. | No server or API key |
-| Subject swap | Replace a character, object or outfit in an existing clip. Review the original and result side by side using the viewer tabs. | Local Wan VACE or a paid Genjutsu API account |
+| Video edits | Swap a subject, transfer motion or restyle a clip using [20 editable examples](examples/genjutsu/). | Local Wan VACE or a paid Genjutsu API account |
 
 These recipes approximate cinematic movements. They do not require a Higgsfield account or access its private models.
 
@@ -112,11 +112,19 @@ Download the files from [Comfy Org's Wan 2.1 repository](https://huggingface.co/
 
 Choose a Wan mode, browse to an image and describe what the subject does. Try **512 x 288** and **49 frames** first. Keep the seed fixed to compare moves. The camera graph runs at 16 fps. Actual movement and subject consistency depend on the model and input image.
 
-### Subject swap
+### Video edits
 
-Go to **Studio → Subject swap** and choose an MP4 or MOV. Select Character, Object or Clothing to start from a suggested instruction. Describe the subject to replace and what it should look like. The original video stays intact. If the replacement job succeeds, the **Result** tab and chat both show the new clip.
+Go to **Studio → Video edits** and choose an MP4 or MOV. Select **Choose a Genjutsu example** and click **Apply setup** to load a mode and an editable prompt. **View example** opens public links for comparison. Applying a setup leaves your source, references and backend in place. Check each before rendering. A successful job adds the new clip to the **Result** tab and chat.
 
-**Local · Wan VACE** is selected by default. Use a current version of [ComfyUI with VACE support](https://docs.comfy.org/tutorials/video/wan/vace). There are three ways to select the area to change.
+The [20 example graphs and source links](examples/genjutsu/) cover 12 gallery groups, five named comparisons and three style ideas. ModelDocker supplies the prompts and sampling settings. The public examples do not provide the original production graphs.
+
+- **Object Swap** replaces a character, object or outfit. For local runs, select a region using one of the methods below.
+- **Motion Transfer** uses a reference for the new subject or scene. Locally, Canny edges from the source guide the movement.
+- **Restyle** uses a visual description and an optional character reference locally. In cloud mode click **Load styles from Higgsfield** and select a current style. The catalog request sends no media.
+
+For the two full-frame modes, **Preview edges** shows the local guide before loading model weights. The new scene can drift from the source or retain unwanted outlines. Use Object Swap with a mask when you need to protect the background.
+
+**Local · Wan VACE** is selected by default. Use a current version of [ComfyUI with VACE support](https://docs.comfy.org/tutorials/video/wan/vace). For Object Swap, there are three ways to select the area to change.
 
 - Pause on a frame and drag a box on the original. The box keeps the same position throughout the clip.
 - Choose **Load mask** for a black and white PNG or a mask video aligned to the source dimensions, frame rate and timing. White marks the area to change. Supply a moving mask when a box would miss the subject.
@@ -124,11 +132,11 @@ Go to **Studio → Subject swap** and choose an MP4 or MOV. Select Character, Ob
 
 **Check mask** renders a purple overlay to review the selection over time. A drawn box or supplied mask needs no model weights or replacement image for this check. The overlay is a preview, and selecting by name still needs SAM. Local output uses the first 17, 33, 49 or 81 frames at the input frame rate, up to 120 fps. The long edge is 512 pixels and the other dimension is rounded to a multiple of 16.
 
-For **Replace locally**, add one reference image and install [wan2.1_vace_1.3B_fp16.safetensors](https://huggingface.co/Comfy-Org/Wan-2.1/tree/main/split_files/diffusion_models) under `ComfyUI/models/diffusion_models/` plus the UMT5 and VAE files above. The workflow conditions on the masked clip and reference, then composites the generated region over the resized original. Identity and movement can vary. **Export API graph** saves a ComfyUI API prompt with input filenames. When you draw a box, it also writes a mask PNG next to the JSON. Copy the input files to ComfyUI's input directory for external use.
+For **Render locally**, install [wan2.1_vace_1.3B_fp16.safetensors](https://huggingface.co/Comfy-Org/Wan-2.1/tree/main/split_files/diffusion_models) under `ComfyUI/models/diffusion_models/` plus the UMT5 and VAE files above. Local Object Swap and Motion Transfer require one reference image. Object Swap composites the generated region over the resized original. Identity and movement can vary. **Export API graph** saves a ComfyUI API prompt with input filenames. When you draw a box, it also writes a mask PNG next to the JSON. Copy the input files to ComfyUI's input directory for external use.
 
-**Cloud · Genjutsu Object Swap** uses [Higgsfield's official paid API](https://open.higgsfield.ai/models/higgsfield/genjutsu/object-swap/v1.0/api-reference). For source builds install the optional SDK in the same Python environment with `python -m pip install higgsfield-client`. Set the private environment variable `HF_KEY` to your Higgsfield key ID and secret separated by a colon, then restart the app. Keep this credential out of source control, prompts and screenshots.
+**Cloud · Genjutsu** uses Higgsfield's paid [Object Swap](https://open.higgsfield.ai/models/higgsfield/genjutsu/object-swap/v1.0/api-reference), [Motion Transfer](https://open.higgsfield.ai/models/higgsfield/genjutsu/motion-transfer/v1.0/api-reference) and [Restyle](https://open.higgsfield.ai/models/higgsfield/genjutsu/restyle/v1.0/api-reference) APIs. For source builds install the optional SDK in the same Python environment with `python -m pip install higgsfield-client`. Set the private environment variable `HF_KEY` to your Higgsfield key ID and secret separated by a colon, then restart the app. Keep this credential out of source control, prompts and screenshots.
 
-Cloud inputs require at least 4 seconds and 409,600 pixels per frame. The provider trims clips to 30 seconds. ModelDocker accepts up to 200 MiB of video and 1–8 PNG, JPEG or WebP references up to 20 MiB each. Pick 480p, 720p or 1080p and describe the target in the prompt. The confirmation dialog lists the video, reference count and resolution. Confirming uploads this media and the instructions to Higgsfield and can spend API credits. Local masks stay on the computer. Stopping the wait does not cancel the provider job. Check provider history before retrying an uncertain submission.
+Cloud inputs require at least 4 seconds. Object Swap also requires at least 409,600 pixels per frame. The provider trims clips to 30 seconds. ModelDocker accepts up to 200 MiB of video and PNG, JPEG or WebP images up to 20 MiB each. Add 1–8 images for Object Swap or Motion Transfer, or 0–5 character images for Restyle. Pick 480p, 720p or 1080p and describe the target in the prompt. The confirmation dialog lists the video, reference count and resolution. Confirming uploads this media and the instructions to Higgsfield and can spend API credits. Local masks stay on the computer. Stopping the wait does not cancel the provider job. Check provider history before retrying an uncertain submission.
 
 ### OpenRouter video
 
