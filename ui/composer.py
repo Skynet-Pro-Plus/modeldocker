@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidgetAction,
 )
 
+from camera_studio import MOVES
 from openrouter_client import ModelInfo, sort_models
 from ui.widgets.icon_button import IconButton
 from ui.widgets.pill import Pill
@@ -48,9 +49,19 @@ class VideoOptionsPopup(QMenu):
         layout.setContentsMargins(10, 10, 10, 10)
         layout.setSpacing(6)
 
-        title = QLabel("Video Options")
+        title = QLabel("OpenRouter video")
         title.setObjectName("valueLabel")
         layout.addWidget(title)
+        self.request_check = QCheckBox("Generate video on next Send")
+        layout.addWidget(self.request_check)
+
+        layout.addWidget(QLabel("Camera direction in prompt"))
+        self.camera_combo = QComboBox()
+        self.camera_combo.addItem("No added direction", "")
+        for move in MOVES:
+            self.camera_combo.addItem(move, move)
+        self.camera_combo.activated.connect(lambda i: self.request_check.setChecked(True) if i else None)
+        layout.addWidget(self.camera_combo)
 
         layout.addWidget(QLabel("Duration"))
         self.duration_combo = QComboBox()
@@ -94,6 +105,7 @@ class Composer(QFrame):
     tts_speed_changed = Signal(float)
     image_output_toggled = Signal(bool)
     video_output_toggled = Signal(bool)
+    camera_requested = Signal()
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -370,6 +382,11 @@ class Composer(QFrame):
         self.video_options_btn.toggled.connect(self.video_output_toggled.emit)
         self.video_options_menu = VideoOptionsPopup(self)
         self.video_options_btn.setMenu(self.video_options_menu)
+        self.video_options_menu.request_check.toggled.connect(self.video_options_btn.setChecked)
+        self.video_options_btn.toggled.connect(self.video_options_menu.request_check.setChecked)
+        self.video_options_btn.toggled.connect(
+            lambda on: self.video_options_btn.setText("\U0001F39E  Video on" if on else "\U0001F39E  Video")
+        )
 
         self.clear_uploads_btn = QPushButton("Clear Uploads")
         self.clear_uploads_btn.setObjectName("ghostButton")
@@ -420,6 +437,11 @@ class Composer(QFrame):
         row.addWidget(sep2)
         row.addWidget(self.footer_temp_label)
         row.addStretch()
+        self.camera_btn = QPushButton("Camera Studio")
+        self.camera_btn.setToolTip("Export a workflow or render locally with ComfyUI")
+        self.camera_btn.setCursor(Qt.PointingHandCursor)
+        self.camera_btn.clicked.connect(self.camera_requested.emit)
+        row.addWidget(self.camera_btn)
         row.addWidget(self.clear_chat_btn)
         return row
 
@@ -661,6 +683,7 @@ class Composer(QFrame):
     def reset_output_toggles(self) -> None:
         self.generate_image_btn.setChecked(False)
         self.video_options_btn.setChecked(False)
+        self.video_options_menu.camera_combo.setCurrentIndex(0)
 
     def _on_model_index_changed(self, _index: int) -> None:
         model_id = self.selected_model_id()

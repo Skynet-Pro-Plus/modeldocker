@@ -1,0 +1,652 @@
+{
+  "360 Orbit": {
+    "prompt": "Circle the subject once at a steady radius and height, always aiming at its center. Reveal each side in turn and return to the starting angle.",
+    "tip": "Center one subject with clear space all around and a distinctive background. The unseen side will be invented.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.7,
+    "limitation": "A lateral slide starts the orbit. A full circle and a seamless return are unlikely.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, subject spinning in place, subject sliding out of frame",
+    "path_method": "Camera path and prompt"
+  },
+  "3D Rotation": {
+    "prompt": "Keep the camera fixed as the subject turns in place around its vertical axis. Show the side and back, then return the front to view. The floor and background stay still.",
+    "tip": "Use a whole object with a clear base and an uncluttered backdrop. A symmetric object hides errors on the unseen side.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The camera stays fixed. Wan must infer the object's hidden sides as it turns.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, camera drift, changing framing",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Aerial Pullback": {
+    "prompt": "Rise and retreat like a drone, keeping the original subject in view as it shrinks. Reveal the surrounding terrain and a distant horizon in one widening sweep.",
+    "tip": "Choose an outdoor frame with a clear horizon and space above the subject.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 1.1,
+    "limitation": "The path pulls back. The prompt asks for a simultaneous increase in altitude.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Arc Left": {
+    "prompt": "Move the camera in a gentle arc to the left around the subject. Turn back toward the subject as the viewpoint changes, revealing its side against a shifting background.",
+    "tip": "Start with a three-quarter view and some clearance around the subject's outline.",
+    "method": "Assisted",
+    "pose": "Pan Left",
+    "speed": 0.5,
+    "limitation": "The path tracks left in a straight line. The prompt asks the camera to turn inward.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, subject spinning in place, subject sliding out of frame",
+    "path_method": "Camera path and prompt"
+  },
+  "Arc Right": {
+    "prompt": "Move the camera in a gentle arc to the right around the subject. Keep the same distance and aim toward the subject as the background sweeps past.",
+    "tip": "Leave room around the subject and include an object at a different depth to show the arc.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.5,
+    "limitation": "The path tracks right in a straight line. The prompt asks the camera to turn inward.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, subject spinning in place, subject sliding out of frame",
+    "path_method": "Camera path and prompt"
+  },
+  "BTS": {
+    "prompt": "Pull out from the finished scene to reveal its edges as a working film set. Studio lamps, a camera operator and crew enter the wider frame while the original scene continues.",
+    "tip": "Begin tightly framed on the staged action. Describe any particular equipment or crew you want revealed.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 1.2,
+    "limitation": "The pullback is guided. Wan has to invent the crew and equipment outside the frame.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Buckle Up": {
+    "prompt": "Look straight up from beneath a transparent floor. A shoe settles on the glass close to the lens, with the figure rising above it in steep perspective.",
+    "tip": "Start with an upward view of a person wearing shoes, ideally photographed through glass.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Use an image already looking up through glass. The prompt alone may not change the viewpoint.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Bullet Time": {
+    "prompt": "Freeze the subject at the peak of the action. Swing the camera around that suspended instant, revealing depth as the surroundings move past the still figure.",
+    "tip": "Use a sharp mid-action frame with objects visibly suspended in the air.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.8,
+    "limitation": "Sideways motion is guided. The apparent freeze and the curved path depend on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, subject spinning in place, subject sliding out of frame",
+    "path_method": "Partial path and prompt"
+  },
+  "Car Chasing": {
+    "prompt": "Follow the moving car from low behind its rear quarter. Match its speed through a gentle bend as wheels turn and nearby road markings rush past.",
+    "tip": "Use a rear three-quarter view with a clear road ahead and visible wheels.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.1,
+    "limitation": "The path travels forward. There is no automatic tracking of the vehicle.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Car Grip": {
+    "prompt": "Keep the viewpoint firmly attached to the moving vehicle. A visible edge of the bodywork stays in the same place while the road and scenery stream by.",
+    "tip": "Include a hood, mirror or door edge in the foreground as a fixed anchor.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Fixed framing favors a rigid mount. The moving surroundings come from the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts",
+    "path_method": "Partial path and prompt"
+  },
+  "Crane Down": {
+    "prompt": "Descend from a high wide view toward eye level. Pass the nearer foreground layers and ease into a closer view of the subject.",
+    "tip": "Use an elevated starting view with enough ground visible to judge height.",
+    "method": "Assisted",
+    "pose": "Pan Down",
+    "speed": 0.8,
+    "limitation": "The path lowers the camera. Framing the subject during descent depends on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Crane Over The Head": {
+    "prompt": "Rise toward the subject, glide just above the head and continue forward. Reveal the space beyond in a single fluid pass.",
+    "tip": "Start facing a figure with the head near center and a visible destination beyond it.",
+    "method": "Assisted",
+    "pose": "Pan Up",
+    "speed": 1.1,
+    "limitation": "This path rises. The forward sweep and downward turn are requested through text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Crane Up": {
+    "prompt": "Lift the camera high above the starting viewpoint. Gradually look down to keep the subject visible while the layout of the surroundings unfolds.",
+    "tip": "Choose a ground-level view with visible paths, rooftops or floor patterns behind the subject.",
+    "method": "Assisted",
+    "pose": "Pan Up",
+    "speed": 0.8,
+    "limitation": "The path lifts the camera. The prompt asks for a gradual reveal below.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Crash Zoom In": {
+    "prompt": "Hold briefly, snap the lens to a tight close-up of the central detail, then stop abruptly and hold the reaction. Keep the camera position fixed.",
+    "tip": "Put the point of impact in the center and use a sharp image that can support a close crop.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.5,
+    "limitation": "Fast forward motion suggests a crash zoom. Wan has no native stop-on-cue control.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Crash Zoom Out": {
+    "prompt": "Open on a tight detail. Snap the lens wide in one sudden burst, then hold on the newly revealed surroundings with a steady horizon.",
+    "tip": "Start close to the subject and describe the wider setting in your scene prompt.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 1.5,
+    "limitation": "Fast retreat suggests a crash zoom. The exact snap and stop depend on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Dolly In": {
+    "prompt": "Move the camera steadily forward toward the subject at a fixed focal length. Nearby edges slide outward faster than the background as the framing tightens.",
+    "tip": "Place a foreground object near one edge and keep a clear path to the main subject.",
+    "method": "Direct",
+    "pose": "Zoom In",
+    "speed": 0.6,
+    "limitation": "Wan's Zoom In moves the camera forward. Foreground objects help show the depth change.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Dolly Left": {
+    "prompt": "Slide the camera straight to the left with its viewing direction fixed. Nearby objects drift right faster than distant ones, revealing space on the left.",
+    "tip": "Include foreground detail and some environment on the left edge.",
+    "method": "Direct",
+    "pose": "Pan Left",
+    "speed": 0.7,
+    "limitation": "Wan's Pan Left moves the camera sideways. The subject can drift toward the right edge.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Dolly Out": {
+    "prompt": "Track straight backward at a fixed focal length. The subject recedes as foreground details enter along the edges and reveal more of the setting.",
+    "tip": "Start with the subject large in frame and include cues about the surrounding space.",
+    "method": "Direct",
+    "pose": "Zoom Out",
+    "speed": 0.6,
+    "limitation": "Wan's Zoom Out moves the camera back. The model fills in newly visible areas.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Dolly Right": {
+    "prompt": "Slide the camera straight to the right with its viewing direction fixed. Nearby objects drift left faster than distant ones, revealing space on the right.",
+    "tip": "Use a scene with several layers of depth and a clear right edge.",
+    "method": "Direct",
+    "pose": "Pan Right",
+    "speed": 0.7,
+    "limitation": "Wan's Pan Right moves the camera sideways. The subject can drift toward the left edge.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Dolly Zoom In": {
+    "prompt": "Move closer while widening the lens at the same rate. Keep the subject the same size as the background appears to stretch away and the sense of depth grows.",
+    "tip": "Center the subject in front of a long hallway, avenue or receding lines.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 0.7,
+    "limitation": "The camera moves in. The opposing optical zoom and constant subject size rely on text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, large changes in subject size, cropped subject",
+    "path_method": "Camera path and prompt"
+  },
+  "Dolly Zoom Out": {
+    "prompt": "Pull the camera backward while tightening the lens. Keep the subject the same size as the distant background grows larger and seems to close in.",
+    "tip": "Choose a centered figure with clear separation from a detailed distant background.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 0.7,
+    "limitation": "The camera pulls away. The compensating lens change relies on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, large changes in subject size, cropped subject",
+    "path_method": "Camera path and prompt"
+  },
+  "Double Dolly": {
+    "prompt": "Glide the subject and camera together at exactly the same speed. The subject stays perfectly framed and appears to float as the ground and background slide past.",
+    "tip": "Use an upright, centered figure with a visible path behind it. A waist-up crop avoids distracting foot motion.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 0.4,
+    "limitation": "A gentle retreat supports the effect. Matching the subject's speed relies on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, large changes in subject size, cropped subject",
+    "path_method": "Partial path and prompt"
+  },
+  "Dutch Angle": {
+    "prompt": "Roll the camera smoothly about the lens axis until the horizon sits at a pronounced diagonal, then hold that angle. The subject stays anchored in the frame.",
+    "tip": "Choose strong vertical lines and keep important details away from the corners.",
+    "method": "Direct",
+    "pose": "ClockWise (CW)",
+    "speed": 0.3,
+    "limitation": "The camera rolls by about 18 degrees over the shot. Use a tilted first frame for a fixed slant.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Eating Zoom": {
+    "prompt": "As the subject takes a bite, zoom quickly toward the food and face together. Hold the close-up on the immediate reaction as the hand lowers.",
+    "tip": "Start with one person holding a clearly visible bite near the face.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 0.9,
+    "limitation": "The camera pushes forward. Timing the bite and holding facial detail depend on the image and text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Eyes In": {
+    "prompt": "Push slowly toward the eyes. Keep the gaze steady and the reflections in focus until one iris fills the center of the shot.",
+    "tip": "Use a well-lit portrait with sharp, unobstructed eyes and a visible catchlight.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.2,
+    "limitation": "Frame the eye centrally. This path has no eye tracking or separate destination image.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Fisheye": {
+    "prompt": "Use an extreme wide fisheye lens. The central subject stays recognizable as straight lines curve around the edges and nearby details loom toward the viewer.",
+    "tip": "Place the subject centrally and include straight background lines that will show the lens curvature.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The prompt suggests a curved lens. A wide starting image with existing distortion works best.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Flying Cam Transition": {
+    "prompt": "Dive forward through a visible opening, briefly filling the frame with its edges, then sweep upward into the space on the far side without a cut.",
+    "tip": "Line up a doorway, arch or narrow gap with the center. Describe what lies beyond it.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.3,
+    "limitation": "The path flies forward. A second scene can only be described in the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Focus Change": {
+    "prompt": "Hold the framing still and shift focus smoothly from a sharp foreground detail to a distant subject. Let the near detail soften as the background resolves.",
+    "tip": "Choose two recognizable subjects at distinctly different distances, with one already in focus.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The prompt controls the apparent focus shift. There is no adjustable focal plane.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, camera drift, changing framing",
+    "path_method": "Prompt with fixed camera"
+  },
+  "FPV Drone": {
+    "prompt": "Fly forward low and fast through the scene. Bank past nearby obstacles, skim over the ground and level out as open space appears ahead.",
+    "tip": "Choose a clear flight corridor with nearby objects along its sides and a visible route ahead.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.3,
+    "limitation": "The path advances along one axis. Banks and turns depend on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts",
+    "path_method": "Camera path and prompt"
+  },
+  "General": {
+    "prompt": "Preserve the original framing and perspective. Let the main action lead, with subtle natural movement in the surrounding scene and steady lighting.",
+    "tip": "Describe one visible action and use a clear frame that shows where it starts.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The camera stays fixed. Add the exact action you want the subject to perform.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Glam": {
+    "prompt": "Sweep in a smooth arc around the subject in graceful slow motion. Highlights travel across the surface as fine details move gently and the subject holds its pose.",
+    "tip": "Use soft directional light and a subject with visible hair, fabric or reflective detail.",
+    "method": "Assisted",
+    "pose": "Pan Left",
+    "speed": 0.4,
+    "limitation": "A small leftward move supplies parallax. The orbit, styling and slow motion rely on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Handheld": {
+    "prompt": "Frame the action from a standing operator's viewpoint. Add small irregular shifts in height and angle, gentle breathing sway and subtle corrections to keep the subject in view.",
+    "tip": "Leave a little extra margin around the subject so the frame can drift naturally.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The prompt requests small handheld movements. There is no randomized camera path.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts",
+    "path_method": "Camera path and prompt"
+  },
+  "Head Tracking": {
+    "prompt": "Follow the moving head at eye level. Keep the face the same size and the eyes in the same place while the shoulders and background move around them.",
+    "tip": "Start with one clearly visible face and give the person a simple movement such as a short walk.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Keeping the face centered depends on the model. This workflow has no face tracker.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, large changes in subject size, cropped subject",
+    "path_method": "Partial path and prompt"
+  },
+  "Hero Cam": {
+    "prompt": "Sweep quickly around the subject from a slightly low viewpoint. Keep the subject dominant against the rushing background, then settle on a strong three-quarter angle.",
+    "tip": "Use a clear silhouette with space around the shoulders or outer edges of the subject.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.9,
+    "limitation": "The camera travels sideways. The prompt asks for the turn and low-angle framing.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, subject spinning in place, subject sliding out of frame",
+    "path_method": "Camera path and prompt"
+  },
+  "Hyperlapse": {
+    "prompt": "Travel rapidly along a continuous path as time accelerates. Hold a distant landmark steady while nearby structures and activity stream past in quick succession.",
+    "tip": "Start on a visible route with a strong vanishing point and a distant landmark.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.4,
+    "limitation": "Forward movement is guided. The prompt supplies the accelerated action.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Incline": {
+    "prompt": "Let the ground tip into a steep diagonal as the subject stays balanced on it. Keep the world consistently tilted while the subject moves along the slope.",
+    "tip": "Include a visible ground plane and a clear contact point between the subject and the ground.",
+    "method": "Assisted",
+    "pose": "Anti Clockwise (ACW)",
+    "speed": 0.4,
+    "limitation": "This tilts the whole view. Holding the subject upright is left to the model.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Jib Down": {
+    "prompt": "Lower the camera gently through a short, smooth arc. Ease past the foreground and settle just below the starting height, keeping the subject in frame.",
+    "tip": "Begin slightly above the subject with some detail visible below it.",
+    "method": "Assisted",
+    "pose": "Pan Down",
+    "speed": 0.4,
+    "limitation": "The camera travels down vertically. A real jib would also follow a shallow arc.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Jib Up": {
+    "prompt": "Lift the camera through a short, smooth arc, clearing a foreground edge to reveal the subject. Ease to a stop just above the starting height.",
+    "tip": "Place a low object near the bottom of the frame with the subject visible behind it.",
+    "method": "Assisted",
+    "pose": "Pan Up",
+    "speed": 0.4,
+    "limitation": "The camera travels up vertically. The curved component of a jib move relies on text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Lazy Susan": {
+    "prompt": "Glide at an even pace around the stationary subject in a level circular path. Keep the subject centered and the distance constant as a new side comes into view.",
+    "tip": "Choose an isolated subject with clear contours and a visible supporting surface.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.4,
+    "limitation": "A gentle sideways move starts the effect. Wan must infer the circular path around the subject.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, subject spinning in place, subject sliding out of frame",
+    "path_method": "Camera path and prompt"
+  },
+  "Low Shutter": {
+    "prompt": "Let moving details leave soft directional streaks like a long exposure. Keep stationary shapes crisp as each trail follows the direction of travel and fades.",
+    "tip": "Use a moving subject or bright light against a detailed, stationary backdrop.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Motion trails depend on the prompt. The workflow does not change physical exposure time.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Mouth In": {
+    "prompt": "Rush toward the open mouth as the camera passes into shadow. Let the darkness fill the frame briefly, then emerge into the new setting in a seamless forward move.",
+    "tip": "Start with a frontal, open-mouth expression and describe the destination in the scene prompt.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.2,
+    "limitation": "The camera moves forward. Keep the target centered to reduce drift during the approach.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Object POV": {
+    "prompt": "Show the scene through a viewpoint fixed to the moving object. The horizon tilts with its motion, and the surroundings rush toward or past the lens as it travels.",
+    "tip": "Start from the object's position facing outward. Describe the object's path and how it turns.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Start from the object's viewpoint. There is no object tracker or reconstructed 3D scene.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts",
+    "path_method": "Partial path and prompt"
+  },
+  "Overhead": {
+    "prompt": "Hold a straight-down bird's-eye view. Keep the ground parallel to the image plane, showing the action and its surroundings as a clear arrangement of shapes.",
+    "tip": "Use a top-down photo with the action visible from above and room around it.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Use an overhead starting image. The prompt is unlikely to rotate a frontal view all the way overhead.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Pan Left": {
+    "prompt": "Turn the camera left from a fixed tripod position. The scene moves right across the frame at a smooth rate as new details appear on the left. Hold a level horizon.",
+    "tip": "Place the point of interest left of center and describe what should enter from that side.",
+    "method": "Assisted",
+    "pose": "Pan Left",
+    "speed": 0.3,
+    "limitation": "The built-in path shifts left. Keep the speed low so the prompt can suggest a pivot.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Pan Right": {
+    "prompt": "Turn the camera right from a fixed tripod position. The scene slides left across the frame as new details enter from the right. Keep the horizon level.",
+    "tip": "Place the point of interest right of center and describe the reveal on the right.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.3,
+    "limitation": "The built-in path shifts right. Keep the speed low so the prompt can suggest a pivot.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Rapid Zoom In": {
+    "prompt": "Tighten the lens rapidly and continuously toward the central subject. Slow down smoothly into a close view, keeping the perspective steady.",
+    "tip": "Use a clear subject near the center of a wider frame with enough detail for a close view.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.1,
+    "limitation": "The path moves forward at constant speed. The prompt asks for the optical zoom effect.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Rapid Zoom Out": {
+    "prompt": "Widen the lens quickly from a close view, keeping the central subject aligned. Ease into the wider composition as the surroundings become visible.",
+    "tip": "Choose a tight initial crop and mention what should appear at the sides.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 1.1,
+    "limitation": "The path moves backward at constant speed. The optical zoom effect depends on text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Road Rush": {
+    "prompt": "Race along a winding road at low height. Accelerate through the bend as lane markings and roadside details streak past, with the far road staying sharply defined.",
+    "tip": "Use strong lane markings or road edges that lead into the distance. Include a vehicle if it should stay in view.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.6,
+    "limitation": "The path pushes straight ahead. Curves in the road and vehicle motion depend on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Robo Arm": {
+    "prompt": "Sweep precisely from a high angle to a close side angle in one controlled curve. Accelerate cleanly, brake sharply and hold the final detail in perfect alignment.",
+    "tip": "Isolate the subject against a clean background and specify which detail should finish in focus.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 0.7,
+    "limitation": "A lateral pass guides the move. Direction changes and braking points depend on the prompt.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Snorricam": {
+    "prompt": "Keep the camera rigidly attached to the subject's torso and facing back at the face. The face holds its position as the whole background bobs and turns with each step.",
+    "tip": "Use a centered, front-facing chest-up view and describe a walk or turn.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The prompt requests a fixed distance to the face while the background moves. No body rig is tracked.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, large changes in subject size, cropped subject",
+    "path_method": "Partial path and prompt"
+  },
+  "Static": {
+    "prompt": "Keep the camera locked to a tripod. Preserve the exact framing, lens angle and horizon while the action unfolds within the frame.",
+    "tip": "Start with the final composition and describe which part of the scene should move.",
+    "method": "Direct",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The camera pose is constant. Add only the subject or environmental motion you want.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, camera drift, changing framing",
+    "path_method": "Locked camera"
+  },
+  "Super Dolly In": {
+    "prompt": "Travel a long distance straight toward the subject, gathering speed past foreground layers. Brake smoothly near the focal detail as the view becomes a close-up.",
+    "tip": "Choose a wide composition with a clear central route and several visible layers of depth.",
+    "method": "Direct",
+    "pose": "Zoom In",
+    "speed": 1.7,
+    "limitation": "The long forward move may distort foreground edges. Lower speed if shapes stretch.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Super Dolly Out": {
+    "prompt": "Accelerate straight backward from a close view into a broad establishing shot. Nearby objects enter the frame rapidly as the subject recedes into its surroundings.",
+    "tip": "Begin close to the subject and describe a larger environment with several layers.",
+    "method": "Direct",
+    "pose": "Zoom Out",
+    "speed": 1.7,
+    "limitation": "The long retreat reveals new surroundings. Lower speed if the scene loses continuity.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Through Object In": {
+    "prompt": "Push forward through the opening in the central object. The rim expands past the edges of the frame as the camera emerges on the other side in one continuous move.",
+    "tip": "Use a visible opening such as a ring, window or arch, with a second scene visible beyond it.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 1.4,
+    "limitation": "The path moves straight ahead. Wan must infer what becomes visible past the opening.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Through Object Out": {
+    "prompt": "Retreat from the subject through a nearby opening. Its edges sweep inward from outside the frame until the object forms a clear foreground border around the distant scene.",
+    "tip": "Start with a clear view of the subject and describe the nearby frame or opening that should be revealed.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 1.4,
+    "limitation": "The path pulls back. The prompt asks for a foreground opening to appear around the view.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, unwanted camera jitter",
+    "path_method": "Partial path and prompt"
+  },
+  "Tilt Down": {
+    "prompt": "Pivot the camera downward from a fixed position. Upper details leave the top of the frame as the lower scene comes into view, then hold the new angle.",
+    "tip": "Start high on a tall subject with clear details continuing below the frame.",
+    "method": "Assisted",
+    "pose": "Pan Down",
+    "speed": 0.3,
+    "limitation": "The camera translates down slightly. The downward pitch is requested through text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  },
+  "Timelapse Glam": {
+    "prompt": "Keep the central face steady as stylists move rapidly around it. Hair and makeup take shape in quick stages, ending on the same person in a finished look.",
+    "tip": "Start with a well-lit, unobstructed portrait and describe the final hair or makeup style.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Appearance changes depend on text. Describe a single transformation for this short clip.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, camera drift, changing framing",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Timelapse Human": {
+    "prompt": "Speed up the person's movements into a clear sequence of quick actions while the surroundings remain steady. End with a brief, readable final pose.",
+    "tip": "Use a full view of the person and list two or three successive actions within the frame.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The prompt requests accelerated human movement. The playback rate remains fixed.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, camera drift, changing framing",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Timelapse Landscape": {
+    "prompt": "Lock the camera in place and compress the passage of hours. Clouds stream across the sky and sunlight shifts rapidly over the terrain while fixed landmarks stay sharp.",
+    "tip": "Use a landscape with open sky, stationary landmarks and visible ground shadows.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The model simulates changing light or weather. The playback rate remains fixed.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter, camera drift, changing framing",
+    "path_method": "Prompt with fixed camera"
+  },
+  "Whip Pan": {
+    "prompt": "Hold the starting subject briefly, then swing sideways in one extremely fast pan. Horizontal motion blur sweeps across the frame before a sharp stop on the new view.",
+    "tip": "Describe a second point of interest to the side of the opening frame and specify the pan direction.",
+    "method": "Assisted",
+    "pose": "Pan Right",
+    "speed": 1.5,
+    "limitation": "The fast slide moves right. The prompt supplies the smear, rotational sweep and final stop.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks",
+    "path_method": "Camera path and prompt"
+  },
+  "Wiggle": {
+    "prompt": "Move in gently with a small playful sway from side to side. Keep the subject near center and let the oscillation settle into a steady final view.",
+    "tip": "Leave room on both sides of a centered subject and include a recognizable background.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "Small oscillations depend on the prompt. A stock camera pose cannot alternate directions.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts",
+    "path_method": "Camera path and prompt"
+  },
+  "YoYo Zoom": {
+    "prompt": "Snap the lens inward toward the subject, pause for an instant and spring back to the original framing. Keep the center point fixed throughout the single in-and-out move.",
+    "tip": "Place the reaction or key detail precisely in the middle of a medium-wide frame.",
+    "method": "Prompt",
+    "pose": "Static",
+    "speed": 0.0,
+    "limitation": "The prompt requests a push and return. The native path cannot reverse halfway through.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Zoom In": {
+    "prompt": "From a fixed camera position, lengthen the focal length smoothly. The central subject grows in frame while the foreground and background retain their relative alignment.",
+    "tip": "Center the target in a sharp, wider composition that can support a tighter crop.",
+    "method": "Assisted",
+    "pose": "Zoom In",
+    "speed": 0.4,
+    "limitation": "The path moves toward the subject. Text requests the look of an optical zoom.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Zoom Out": {
+    "prompt": "From a fixed camera position, shorten the focal length smoothly. Keep the subject centered as the view widens and more of the setting enters around the edges.",
+    "tip": "Choose a tightly framed subject and describe the surroundings that the wider lens should reveal.",
+    "method": "Assisted",
+    "pose": "Zoom Out",
+    "speed": 0.4,
+    "limitation": "The path retreats. The widening field of view relies partly on text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Lens curve and prompt"
+  },
+  "Tilt Up": {
+    "prompt": "Pivot the camera upward from a fixed position. Lower details drift out at the bottom as the higher parts of the scene enter from above. Ease to a stop.",
+    "tip": "Begin near the base of a tall subject and describe what should appear above it.",
+    "method": "Assisted",
+    "pose": "Pan Up",
+    "speed": 0.3,
+    "limitation": "The camera translates up slightly. The upward pitch is requested through text.",
+    "negative": "flicker, double images, morphing faces, warped geometry, unwanted lettering, watermarks, jump cuts, unwanted camera jitter",
+    "path_method": "Camera path and prompt"
+  }
+}

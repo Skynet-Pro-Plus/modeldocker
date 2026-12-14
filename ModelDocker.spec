@@ -32,7 +32,7 @@ a = Analysis(
     ["main.py"],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[(os.path.join(_SPEC_DIR, "resources", "camera"), "resources/camera")],
     hiddenimports=[
         "certifi",
         "httpx",

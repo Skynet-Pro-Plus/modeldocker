@@ -62,7 +62,9 @@ from settings_store import DEFAULT_MODEL_ID, SettingsStore
 from shiboken6 import isValid
 from ui.composer import Composer
 from ui.conversation_view import ConversationView, MessageBubble
+from camera_studio import camera_prompt
 from ui.dialogs import ApiKeyDialog, HistoryDialog, MemoryManagerDialog, RoleManagerDialog
+from ui.dialogs.camera import CameraStudioDialog
 from ui.sidebar import Sidebar
 from ui.theme import Theme, ThemeManager, build_stylesheet
 from ui.title_bar import TitleBar
@@ -246,7 +248,7 @@ class TtsWorker(QRunnable):
 
 
 class ModelDockerMainWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self, *, camera_start: bool = False) -> None:
         super().__init__()
         self.setWindowTitle("ModelDocker")
         self.setMinimumSize(1100, 720)
@@ -321,7 +323,11 @@ class ModelDockerMainWindow(QMainWindow):
         self._populate_session_dropdown()
         self._render_session_into_ui()
 
-        QTimer.singleShot(0, self._startup_auth_and_load)
+        if camera_start:
+            self.sidebar.set_status("Local camera mode", "Connect to use OpenRouter.", level="info")
+            QTimer.singleShot(0, self._open_camera_studio)
+        else:
+            QTimer.singleShot(0, self._startup_auth_and_load)
 
     # ------------------------------------------------------------------
     # Window chrome / frameless
@@ -399,6 +405,7 @@ class ModelDockerMainWindow(QMainWindow):
 
         # Composer
         self.composer.send_requested.connect(self._send_message)
+        self.composer.camera_requested.connect(self._open_camera_studio)
         self.composer.model_changed.connect(self._on_model_changed)
         self.composer.save_default_model_requested.connect(self._on_save_default_model)
         self.composer.save_role_model_requested.connect(self._on_save_model_for_role)
@@ -887,8 +894,8 @@ class ModelDockerMainWindow(QMainWindow):
     def _prompt_for_api_key(self) -> None:
         dialog = ApiKeyDialog(self)
         if dialog.exec() != QDialog.Accepted:
-            self.sidebar.set_status("Not connected", "API key required", level="warn")
-            self.sidebar.set_connection(False, "API key required")
+            self.sidebar.set_status("Local mode", "Camera Studio is available offline.", level="info")
+            self.sidebar.set_connection(False, "OpenRouter offline")
             return
         api_key = dialog.get_key()
         if not api_key:
@@ -1227,6 +1234,30 @@ class ModelDockerMainWindow(QMainWindow):
     # Sending
     # ------------------------------------------------------------------
 
+    def _open_camera_studio(self) -> None:
+        image = next((Path(a.path) for a in self.pending_attachments if a.kind == "image"), None)
+        dialog = CameraStudioDialog(
+            self, self.theme_manager.palette, self.generated_video_dir,
+            self.composer.get_input_text(), image,
+        )
+        dialog.video_ready.connect(self._add_camera_video)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def _add_camera_video(self, path: Path, label: str) -> None:
+        message = {
+            "id": uuid.uuid4().hex,
+            "role": "assistant",
+            "content": label,
+            "timestamp": time.time(),
+            "_video_paths": [str(path)],
+            "_local_video": True,
+            "assistant_label": "ComfyUI",
+        }
+        self.session.messages.append(message)
+        self._render_message_into_ui(message)
+        self._schedule_save()
+
     def _send_message(self) -> None:
         if not self.client:
             QMessageBox.warning(self, "Not connected", "Client is not initialized yet.")
@@ -1242,6 +1273,8 @@ class ModelDockerMainWindow(QMainWindow):
         if self.composer.is_video_output_requested() and not text:
             QMessageBox.information(self, "Prompt required", "Enter a text prompt to generate a video.")
             return
+        if self.composer.is_video_output_requested():
+            text = camera_prompt(text, self.composer.video_options_menu.camera_combo.currentData())
 
         content_parts: List[Dict[str, Any]] = []
         video_frame_images: List[Dict[str, Any]] = []
@@ -1284,7 +1317,7 @@ class ModelDockerMainWindow(QMainWindow):
 
         self.session.messages.append(user_payload)
 
-        is_first_turn = len(self.session.messages) == 1
+        is_first_turn = sum(not m.get("_local_video") for m in self.session.messages) == 1
         is_plain_text_only = isinstance(user_payload.get("content"), str)
         use_ai_session_title = (
             is_first_turn
@@ -1373,7 +1406,7 @@ class ModelDockerMainWindow(QMainWindow):
     def _messages_for_request(self) -> List[Dict[str, Any]]:
         cleaned: List[Dict[str, Any]] = []
         for msg in self.session.messages:
-            if msg.get("role") == "system":
+            if msg.get("role") == "system" or msg.get("_local_video"):
                 continue
             cleaned.append({k: v for k, v in msg.items() if k in {"role", "content"}})
         return cleaned

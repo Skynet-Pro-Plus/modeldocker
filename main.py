@@ -15,7 +15,7 @@ def main() -> int:
     base.setFamilies(["Segoe UI", "Inter", "Arial"])
     base.setPointSize(10)
     app.setFont(base)
-    window = ModelDockerMainWindow()
+    window = ModelDockerMainWindow(camera_start="--camera-studio" in sys.argv[1:])
     window.show()
     return app.exec()
 

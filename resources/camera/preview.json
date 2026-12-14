@@ -1,0 +1,254 @@
+{
+  "id": "8d550cfd-d4b6-5bd8-a2a8-dcda23a73b5a",
+  "revision": 0,
+  "last_node_id": 64,
+  "last_link_id": 132,
+  "nodes": [
+    {
+      "id": 62,
+      "type": "MarkdownNote",
+      "pos": [
+        30,
+        658
+      ],
+      "size": [
+        785,
+        275
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Camera Study  /  Read me",
+      "properties": {},
+      "widgets_values": [
+        "## Model-free camera preview\n\nRun once to see your camera move in the 3D lighthouse scene. Change **motion_a**, then try **motion_b** at a lower strength. Choose the same controls in the Wan graph for a real photo.\n\nOnly the camera and lens are animated here. Scene text, fixed-camera effects and subject actions belong to the Wan pass. Some extreme moves travel through the test scene.\n\n**Suggested mix**  ·  Arc Right 1.0 + Jib Up 0.6."
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 63,
+      "type": "CameraStudyRig",
+      "title": "Camera Study  /  Shot controls",
+      "pos": [
+        30,
+        135
+      ],
+      "size": [
+        450,
+        435
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "track",
+          "type": "CAMERA_STUDY_TRACK",
+          "links": [
+            131
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "positive_prompt",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CameraStudyRig"
+      },
+      "widgets_values": [
+        "360 Orbit",
+        1.0,
+        "Off",
+        0.35,
+        "Linear",
+        "512 x 288",
+        "81 frames",
+        true,
+        "One continuous shot. Subtle natural movement, steady lighting and consistent detail."
+      ],
+      "color": "#173c42",
+      "bgcolor": "#23535b"
+    },
+    {
+      "id": 64,
+      "type": "CameraStudyPreview",
+      "title": "Render the test scene",
+      "pos": [
+        533,
+        160
+      ],
+      "size": [
+        298,
+        78
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "track",
+          "type": "CAMERA_STUDY_TRACK",
+          "link": 131
+        }
+      ],
+      "outputs": [
+        {
+          "name": "frames",
+          "type": "IMAGE",
+          "links": [
+            132
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CameraStudyPreview"
+      },
+      "widgets_values": [],
+      "color": "#173c42",
+      "bgcolor": "#23535b"
+    },
+    {
+      "id": 58,
+      "type": "CreateVideo",
+      "pos": [
+        535,
+        320
+      ],
+      "size": [
+        290,
+        137
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 132
+        },
+        {
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            129
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.64"
+      },
+      "widgets_values": [
+        16,
+        8
+      ]
+    },
+    {
+      "id": 59,
+      "type": "SaveVideo",
+      "pos": [
+        888,
+        135
+      ],
+      "size": [
+        630,
+        520
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 129
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.64"
+      },
+      "widgets_values": [
+        "video/ModelDocker/Preview",
+        "auto",
+        "auto"
+      ],
+      "title": "Save the clip"
+    }
+  ],
+  "links": [
+    [
+      131,
+      63,
+      0,
+      64,
+      0,
+      "CAMERA_STUDY_TRACK"
+    ],
+    [
+      132,
+      64,
+      0,
+      58,
+      0,
+      "IMAGE"
+    ],
+    [
+      129,
+      58,
+      0,
+      59,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.72,
+      "offset": [
+        10,
+        0
+      ]
+    },
+    "frontendVersion": "1.29.2",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true,
+    "template_source": "https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_wan2.1_fun_camera_v1.1_1.3B.json",
+    "template_blob_sha": "ae14fae79331022f168bac9126a1361bf3f1efbf",
+    "template_license": "MIT License\n\nCopyright (c) 2023-present Comfy Org\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "description": "Model Docker / Preview"
+  },
+  "version": 0.4
+}

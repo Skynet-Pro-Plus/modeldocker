@@ -15,6 +15,7 @@
 - [Key Features](#key-features)
 - [Quick Start](#quick-start)
 - [Usage](#usage)
+- [Camera Studio](#camera-studio)
 - [Project Structure](#project-structure)
 - [Tech Stack](#tech-stack)
 - [Building from Source](#building-from-source)
@@ -35,6 +36,7 @@ ModelDocker is a native Windows desktop application that provides a polished int
 - **Model browser** with search, capability hints, pricing, and context information
 - **Multi-session history** — conversations can be reopened, renamed, or deleted
 - **Power-user composer** with model filters, temperature control, attachments, image actions, and video actions where supported
+- **Camera Studio** with 65 camera moves, local ComfyUI renders, workflow export and optional OpenRouter video directions
 - **Dark and light themes** with settings saved locally
 - **Local conversation storage** under `%USERPROFILE%\.modeldocker\`
 - **Role and memory management** for persistent context across sessions
@@ -42,6 +44,8 @@ ModelDocker is a native Windows desktop application that provides a polished int
 ## Quick Start
 
 ### Option 1: Download the Executable
+
+For Camera Studio, run the source on this branch or rebuild the app. The existing executable in `dist/` predates this feature.
 
 1. Download **[ModelDocker.exe](dist/ModelDocker.exe)**.
 2. Double-click the executable.
@@ -62,10 +66,51 @@ python main.py
 ## Usage
 
 1. Launch ModelDocker.
-2. Enter your OpenRouter API key (stored securely via `keyring`).
+2. Enter your OpenRouter API key (stored securely via `keyring`) or choose **Continue offline** for Camera Studio.
 3. Browse available models using the model browser — filter by capabilities and pricing.
 4. Start a new conversation, choose a model, and send a message.
 5. Use the session panel to manage conversation history.
+
+## Camera Studio
+
+Click **Camera Studio** below the chat input, or launch with `python main.py --camera-studio` to skip OpenRouter sign-in and saved-key validation. A rebuilt Windows executable accepts the same flag. The studio copies your current draft and first attached image. Editing or running a local shot leaves the original draft and attachments in the composer.
+
+Select **Save workflow** to export a JSON graph even without a running server. Drag the JSON into ComfyUI and choose the starting image in the Load Image node for Wan. The graph includes the scene and image filename, without the image bytes or its full path.
+
+| Mode | What it does | Requirements |
+| --- | --- | --- |
+| Wan · Built-in nodes | Turn one image into a short clip. Eight directions have direct mappings, 40 combine a related movement with text, and 17 rely on prompting with a fixed camera. | ComfyUI with Wan camera support and the four files below |
+| Wan · Camera mixer | Combine two moves, set their strengths and choose an easing curve. | Same Wan files plus Camera Study nodes |
+| 3D preview · No models | Check movement against a rendered lighthouse at up to 512 pixels on the long edge. Prompt-only effects can appear static. | ComfyUI plus Camera Study nodes, no model weights |
+
+These recipes approximate cinematic movements. They do not require a Higgsfield account or access its private models.
+
+### Try a local preview
+
+1. Choose **Export nodes** and extract the ZIP into `ComfyUI/custom_nodes/`. Check that `ComfyUI/custom_nodes/camera_study/__init__.py` exists. Restart ComfyUI. The nodes use the Python environment supplied with ComfyUI.
+2. In Camera Studio choose **3D preview**, **Dolly In** and **Crane Up**. Leave the port at 8188 unless your local server uses another port.
+3. Click **Run locally**. ModelDocker checks the server and saves the completed MP4 in `%USERPROFILE%\.modeldocker\generated_videos\`. Use **Open video** or reopen it in chat. Local video entries are excluded from subsequent OpenRouter message history.
+
+Rendering connects only to `127.0.0.1`. A Wan job uploads the chosen first frame to that ComfyUI instance after checking node and model availability. ComfyUI keeps its own input and output files. **Stop waiting** leaves the queued render running in ComfyUI.
+
+### Wan image-to-video setup
+
+Download the files from [Comfy Org's Wan 2.1 repository](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/tree/main/split_files) or use the links in the exported graph. Place each file directly under the indicated subfolder of `ComfyUI/models/` and refresh ComfyUI.
+
+| Subfolder | File |
+| --- | --- |
+| `diffusion_models` | `wan2.1_fun_camera_v1.1_1.3B_bf16.safetensors` |
+| `text_encoders` | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` |
+| `clip_vision` | `clip_vision_h.safetensors` |
+| `vae` | `wan_2.1_vae.safetensors` |
+
+Choose a Wan mode, browse to an image and describe what the subject does. Try **512 x 288** and **49 frames** first. Keep the seed fixed to compare moves. The camera graph runs at 16 fps. Actual movement and subject consistency depend on the model and input image.
+
+### OpenRouter video
+
+For a video-capable OpenRouter model, use the composer's **Video** menu. Selecting a camera direction enables video for the next **Send** and appends the direction to your prompt. This option sends the prompt and supported inputs to the provider and may incur charges. It does not run the local ComfyUI graph. The direction resets after the request.
+
+Run the offline camera tests with `python -m unittest test_camera_studio test_comfy_client test_camera_ui`.
 
 ## Project Structure
 

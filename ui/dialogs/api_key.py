@@ -46,7 +46,8 @@ class ApiKeyDialog(QDialog):
         ok_btn = QPushButton("Save")
         ok_btn.setObjectName("primaryButton")
         ok_btn.clicked.connect(self.accept)
-        cancel_btn = QPushButton("Cancel")
+        cancel_btn = QPushButton("Continue offline")
+        cancel_btn.setToolTip("Use Camera Studio without connecting to OpenRouter")
         cancel_btn.clicked.connect(self.reject)
 
         buttons = QHBoxLayout()
