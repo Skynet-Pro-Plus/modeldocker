@@ -1247,6 +1247,8 @@ class ModelDockerMainWindow(QMainWindow):
     # ------------------------------------------------------------------
 
     def _open_camera_studio(self) -> None:
+        if self.studio.mode == "Swap":
+            self.studio.tools.setCurrentIndex(0)
         image = next((Path(a.path) for a in self.pending_attachments if a.kind == "image"), None)
         scene = self.composer.get_input_text()
         if scene or image:
@@ -1279,7 +1281,7 @@ class ModelDockerMainWindow(QMainWindow):
             "timestamp": time.time(),
             "_video_paths": [str(path)],
             "_local_video": True,
-            "assistant_label": "ComfyUI",
+            "assistant_label": "Higgsfield" if label.startswith("Genjutsu") else "ComfyUI",
         }
         self.session.messages.append(message)
         self._render_message_into_ui(message)

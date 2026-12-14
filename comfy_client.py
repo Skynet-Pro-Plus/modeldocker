@@ -21,6 +21,7 @@ class RenderCancelled(ComfyError):
 
 
 _LOADER_FIELDS = {
+    "CheckpointLoaderSimple": "ckpt_name",
     "UNETLoader": "unet_name",
     "VAELoader": "vae_name",
     "CLIPLoader": "clip_name",
@@ -111,6 +112,7 @@ def render_local(
     cancelled: Callable[[], bool],
     *,
     transport: httpx.BaseTransport | None = None,
+    media: dict[str, Path] | None = None,
 ) -> Path:
     """Queue one local render. Stopping the wait leaves ComfyUI's queue alone."""
     if type(port) is not int or not 1 <= port <= 65535:
@@ -119,6 +121,24 @@ def render_local(
     if needs_image and (image is None or not image.is_file()
                         or image.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}):
         raise ComfyError("Select a PNG, JPEG, WebP or GIF as the first frame.")
+    # Only replace explicit placeholders in loader nodes. User prompt text
+    # and model names must remain unchanged even if they contain these strings.
+    sources = []
+    if media:
+        for key, node in graph.items():
+            kind = node["class_type"]
+            if kind not in ("LoadVideo", "LoadImage", "LoadImageMask"):
+                continue
+            field = "file" if kind == "LoadVideo" else "image"
+            marker = node["inputs"].get(field)
+            path = media.get(marker)
+            if not path or not path.is_file():
+                raise ComfyError("Missing source video, target mask or reference image.")
+            if path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".webm"}:
+                raise ComfyError("Unsupported input file type.")
+            sources.append((key, field, path))
+        if not sources:
+            raise ComfyError("This graph has no source media nodes.")
 
     def check() -> None:
         if cancelled():
@@ -134,6 +154,15 @@ def render_local(
             check()
             progress("Checking local ComfyUI nodes and models…")
             _preflight(graph, _response(client.get("/object_info")))
+            if sources:
+                graph = deepcopy(graph)
+                for number, (key, field, path) in enumerate(sources, 1):
+                    check()
+                    progress(f"Sending local input {number} of {len(sources)} to ComfyUI.")
+                    filename = f"modeldocker_{uuid4().hex}{path.suffix.lower()}"
+                    with path.open("rb") as src:
+                        upload = _response(client.post("/upload/image", files={"image": (filename, src)}))
+                    graph[key]["inputs"][field] = upload["name"]
             if needs_image:
                 check()
                 progress("Sending the first frame to local ComfyUI…")
@@ -173,6 +202,6 @@ def render_local(
     except httpx.RequestError as exc:
         raise ComfyError(f"Check ComfyUI at {endpoint} and its queue. Connection failed: {exc}") from exc
     except OSError as exc:
-        raise ComfyError(f"Could not read the first frame or save the video: {exc}") from exc
+        raise ComfyError(f"Could not read the input media or save the video: {exc}") from exc
     except (KeyError, TypeError, IndexError, AttributeError) as exc:
         raise ComfyError("Unexpected ComfyUI response. Check the server version and port.") from exc

@@ -20,6 +20,7 @@ from comfy_client import render_local
 from ui.theme import Palette
 from ui.motion_browser import MotionBrowser
 from ui.studio_monitor import StudioMonitor
+from ui.swap_panel import SwapPanel
 
 
 class _Signals(QObject):
@@ -89,7 +90,7 @@ class CameraStudio(QWidget):
     video_ready = Signal(object, str)
     busy_changed = Signal(bool)
     prompt_ready = Signal(str)
-    MODES = ("Native", "Mixer", "Preview", "Prompt")
+    MODES = ("Native", "Mixer", "Preview", "Prompt", "Swap")
 
     def __init__(self, parent: QWidget, palette: Palette, output: Path):
         super().__init__(parent)
@@ -107,7 +108,7 @@ class CameraStudio(QWidget):
         self.tools.setObjectName("studioTools")
         self.tools.setDrawBase(False)
         self.tools.setExpanding(False)
-        for title in ("Image to video", "Camera mixer", "3D preview", "Prompt builder"):
+        for title in ("Image to video", "Camera mixer", "3D preview", "Prompt builder", "Subject swap"):
             self.tools.addTab(title)
         header.addWidget(self.tools)
         header.addStretch()
@@ -119,9 +120,20 @@ class CameraStudio(QWidget):
         header.addWidget(self.port)
         root.addLayout(header)
 
+        self.camera = QWidget()
+        page = QVBoxLayout(self.camera)
+        page.setContentsMargins(0, 0, 0, 0)
+        page.setSpacing(10)
+        root.addWidget(self.camera, 1)
+        self.swap = SwapPanel(output, self.port)
+        self.swap.hide()
+        root.addWidget(self.swap, 1)
+        self.swap.video_ready.connect(self.video_ready.emit)
+        self.swap.busy_changed.connect(self._swap_busy)
+        self.swap.backend_changed.connect(self._connection_visibility)
         body = QHBoxLayout()
         body.setSpacing(12)
-        root.addLayout(body, 1)
+        page.addLayout(body, 1)
         self.browser = MotionBrowser()
         body.addWidget(self.browser)
         center = QFrame()
@@ -232,7 +244,7 @@ class CameraStudio(QWidget):
         footer.addWidget(self.status, 1)
         footer.addWidget(self.stop_btn)
         footer.addWidget(self.run_btn)
-        root.addLayout(footer)
+        page.addLayout(footer)
 
         self.monitor.frame_requested.connect(self._browse)
         self.monitor.path_dropped.connect(self._set_image)
@@ -264,6 +276,7 @@ class CameraStudio(QWidget):
         """)
         self.browser.apply_palette(p)
         self.monitor.apply_palette(p)
+        self.swap.viewer.apply_palette(p)
 
     @property
     def mode(self):
@@ -274,7 +287,22 @@ class CameraStudio(QWidget):
         self.monitor.set_move(name)
         self._refresh()
 
+    def _connection_visibility(self):
+        local = self.mode != "Prompt" and not (self.mode == "Swap" and self.swap.cloud)
+        self.server.setVisible(local)
+        self.port.setVisible(local)
+
+    def _swap_busy(self, busy):
+        self.tools.setEnabled(not busy)
+        self.port.setEnabled(not busy)
+        self.busy_changed.emit(busy)
+
     def _refresh(self):
+        self.camera.setVisible(self.mode != "Swap")
+        self.swap.setVisible(self.mode == "Swap")
+        self._connection_visibility()
+        if self.mode == "Swap":
+            return
         native, preview, prompt = self.mode == "Native", self.mode == "Preview", self.mode == "Prompt"
         mixed = self.mode in ("Preview", "Mixer")
         for widget, label in self._fields.items():
@@ -345,6 +373,7 @@ class CameraStudio(QWidget):
             self._set_image(image)
 
     def reset_session(self):
+        self.swap.reset_session()
         self.load_draft("", None)
         self._result = None
         self.open_video.hide()
@@ -443,6 +472,7 @@ class CameraStudio(QWidget):
         self.busy_changed.emit(busy)
 
     def stop(self):
+        self.swap.stop()
         if self._job:
             self._job.cancel.set()
             self.stop_btn.setEnabled(False)

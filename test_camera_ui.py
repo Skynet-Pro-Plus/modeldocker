@@ -9,7 +9,9 @@ from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QImage
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from camera_studio import MOVES, camera_prompt
 from openrouter_client import ModelInfo
@@ -103,6 +105,53 @@ class CameraUITests(unittest.TestCase):
         dialog.run_btn.click()
         self.assertIn("first frame", dialog.status.text())
         self.assertIsNone(dialog._job)
+
+    def test_subject_swap_mask_and_target_selection(self):
+        studio = self.window.studio
+        self.window.title_bar.workspace_tabs.setCurrentIndex(1)
+        studio.tools.setCurrentIndex(4)
+        panel = studio.swap
+        self.assertTrue(panel.isVisible())
+        self.assertFalse(panel.cloud)
+        self.assertTrue(studio.port.isVisible())
+        panel.video = self.root / "shot.mp4"
+        panel.viewer.source.frame = QImage(640, 360, QImage.Format_RGB32)
+        panel.viewer.source.selection = QRectF(0.25, 0.25, 0.5, 0.5)
+        graph, files = panel._local_inputs(self.root, preview=True)
+        self.assertEqual(set(files), {"source.mp4", "target.png"})
+        self.assertNotIn("51", graph)
+        self.assertNotIn("56", graph)
+        mask = QImage(str(files["target.png"]))
+        self.assertEqual(mask.pixelColor(0, 0).red(), 0)
+        self.assertEqual(mask.pixelColor(320, 180).red(), 255)
+        panel.selection.setCurrentIndex(1)
+        panel.target.setText("red bicycle")
+        panel.refs = [self.root / "bike.png"]
+        graph, files = panel._local_inputs(self.root)
+        self.assertEqual(graph["21"]["inputs"]["text"], "red bicycle")
+        self.assertEqual(set(files), {"source.mp4", "reference.png"})
+        panel.backend.setCurrentIndex(1)
+        self.assertFalse(studio.port.isVisible())
+        self.assertFalse(panel.preview.isVisible())
+        self.assertFalse(panel.target.isVisible())
+        self.window._on_new_session()
+        self.assertIsNone(panel.video)
+        self.assertFalse(panel.refs)
+        self.assertFalse(panel.cloud)
+
+    def test_paid_swap_requires_explicit_confirmation(self):
+        panel = self.window.studio.swap
+        panel.backend.setCurrentIndex(1)
+        panel.video = self.root / "example.mp4"
+        panel.refs = [self.root / "subject.png"]
+        with patch.object(panel, "_validate", return_value=""), \
+                patch.object(QMessageBox, "question", return_value=QMessageBox.No) as question, \
+                patch("ui.swap_panel.render_swap") as cloud:
+            panel.submit.click()
+            question.assert_called_once()
+            self.assertEqual(question.call_args.args[-1], QMessageBox.No)
+            self.assertIsNone(panel._job)
+            cloud.assert_not_called()
 
     def test_preview_worker_keeps_local_video_out_of_chat_requests(self):
         dialog = self.dialog()

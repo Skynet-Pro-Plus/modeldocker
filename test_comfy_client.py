@@ -64,6 +64,35 @@ class LocalRenderTests(unittest.TestCase):
         return render_local(self.graph, self.frame, self.out, port, lambda message: None,
                             cancelled, transport=httpx.MockTransport(server or self.server))
 
+    def test_swap_uploads_only_loaders_after_preflight(self):
+        video = self.frame.with_suffix(".mp4")
+        video.write_bytes(self.video)
+        self.info.update({"LoadVideo": {}, "CLIPTextEncode": {}})
+        graph = {
+            "50": {"class_type": "LoadVideo", "inputs": {"file": "video.mp4"}},
+            "51": {"class_type": "LoadImage", "inputs": {"image": "ref.jpg"}},
+            "6": {"class_type": "CLIPTextEncode", "inputs": {"text": "ref.jpg"}},
+            "59": self.graph["59"],
+        }
+        files = {"video.mp4": video, "ref.jpg": self.frame}
+        uploads = []
+
+        def handler(request):
+            if request.url.path == "/upload/image":
+                self.assertIn("/object_info", self.requests)
+                uploads.append(request.content)
+                return httpx.Response(200, json={"name": f"remote{len(uploads)}"})
+            return self.server(request)
+
+        render_local(graph, None, self.out, 8188, lambda _: None, lambda: False,
+                     media=files, transport=httpx.MockTransport(handler))
+        self.assertEqual(len(uploads), 2)
+        self.assertIn(self.video, uploads[0])
+        self.assertEqual(self.sent["50"]["inputs"]["file"], "remote1")
+        self.assertEqual(self.sent["51"]["inputs"]["image"], "remote2")
+        self.assertEqual(self.sent["6"]["inputs"]["text"], "ref.jpg")
+        self.assertEqual(graph["51"]["inputs"]["image"], "ref.jpg")
+
     def test_renders_once_after_waiting_and_preserves_graph(self):
         def pending(request):
             if request.url.path == "/history/job" and "/history/job" not in self.requests:
